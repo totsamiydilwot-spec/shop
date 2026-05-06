@@ -1,0 +1,860 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}MERIDIAN — Premium Soat Do'koni{% endblock %}
+
+{% block content %}
+
+<!-- ── SECTION 1: HERO (Luxury Reborn — Immersive Assembly) ── -->
+<section class="pp-hero" id="parallax-hero">
+    <div class="pp-hero-bg">
+        <div class="gold-aura"></div>
+        <img src="https://images.unsplash.com/photo-1623998021446-45cd9b269056?auto=format&fit=crop&w=1920&q=90" alt="MERIDIAN Masterpiece" id="hero-main-img">
+        <div class="assembly-layer layer-1"></div>
+        <div class="assembly-layer layer-2"></div>
+    </div>
+    <div class="pp-hero-overlay"></div>
+    <div class="pp-hero-content">
+        <div class="hero-text-wrap">
+            <span class="pp-eyebrow anim-line delay-1">Est. 2026 — MERIDIAN Haute Horlogerie</span>
+            <h1 class="pp-hero-title shimmer-text">
+                <span class="anim-line delay-2">MUKAMMAL</span>
+                <span class="anim-line delay-3">MEXANIKA</span>
+            </h1>
+            <p class="hero-desc anim-line delay-4">Muhandislik san'ati va cheksiz vaqt uyg'unligi.</p>
+            <div class="pp-hero-actions anim-line delay-5">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'product_list' %}" class="pp-cta-premium">
+                        <span class="btn-text">Kolleksiyani ko'rish</span>
+                        <div class="btn-border"></div>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}?next={% url 'product_list' %}" class="pp-cta-premium">
+                        <span class="btn-text">Tizimga kirish</span>
+                        <div class="btn-border"></div>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="pp-scroll-indicator-luxury">
+        <div class="scroll-mouse">
+            <div class="scroll-dot"></div>
+        </div>
+        <span class="scroll-text">Scroll to Explore</span>
+    </div>
+</section>
+
+<!-- ── SECTION 2: EDITORIAL STORY (Crafting a Legacy) ── -->
+<section class="pp-editorial-story">
+    <div class="pp-story-image">
+        <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?auto=format&fit=crop&w=1200&q=90" alt="Meridian Collection">
+    </div>
+    <div class="pp-story-content reveal">
+        <span class="pp-label">Savoir-Faire</span>
+        <h2 class="pp-story-title">Meros Yaratish va Mukammallik</h2>
+        <p class="pp-story-body">Ustalarimiz asrlar davomida shakllangan an'analar va eng so'nggi texnologiyalarni uyg'unlashtirib, avloddan-avlodga o'tadigan nodir asarlar yaratadilar. Bizning kolleksiyamizdagi har bir soat — bu shunchaki vaqtni ko'rsatuvchi asbob emas, balki muhandislik san'atining cho'qqisi va sadoqat ramzidir.</p>
+        <p class="pp-story-body" style="margin-top:-30px;">Meridian galereyasida siz dunyodagi eng qimmatbaho va noyob modellarni uchratishingiz mumkin. Har bir detali qo'lda sayqallangan, mexanizmi esa o'n yillab xizmat qilishga mo'ljallangan. Bizning maqsadimiz — sizga nafaqat soat, balki yillar o'tgan sayin qiymati oshib boruvchi meros taqdim etishdir.</p>
+    </div>
+</section>
+
+<section class="pp-collections" id="categories-section">
+    <div class="pp-container">
+        <div class="pp-section-header reveal">
+            <span class="pp-label">Kolleksiyalar</span>
+            <h2 class="pp-section-title">Nodir Jamlanmalar</h2>
+        </div>
+        <div class="track-wrapper">
+            <button class="track-nav-btn prev" onclick="scrollTrack(this, -400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pp-collections-track">
+                {% for cat in categories %}
+                <div class="pp-collection-card" onclick="location.href='{% url 'product_list' %}?category={{ cat.slug }}'">
+                    <div class="pp-coll-img-wrap">
+                        {% if cat.image_url %}
+                            <img src="{{ cat.image_url.url }}" alt="{{ cat.category_name }}">
+                        {% else %}
+                            <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=800&q=80" alt="{{ cat.category_name }}">
+                        {% endif %}
+                        <div class="pp-coll-overlay">
+                            <span class="pp-coll-btn">KASHF ETISH</span>
+                        </div>
+                    </div>
+                    <div class="pp-coll-meta">
+                        <h3 class="pp-coll-name">{{ cat.category_name }}</h3>
+                        <p class="pp-coll-count">Cheklangan nashrlar</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="track-nav-btn next" onclick="scrollTrack(this, 400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- ── SECTION 4: FEATURED — CRAFTING A LEGACY ── -->
+{% if featured_products %}
+<section class="pp-featured-story">
+    <div class="pp-featured-bg">
+        <img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?auto=format&fit=crop&w=1920&q=85" alt="Featured Collection">
+        <div class="pp-featured-overlay"></div>
+    </div>
+    <div class="pp-featured-content reveal">
+        <span class="pp-label light">Tavsiya Etilgan</span>
+        <h2 class="pp-featured-title">San'at Asarlari</h2>
+        <p class="pp-featured-sub">Eng noyob va qimmatbaho soatlar koleksiyasi</p>
+        <a href="{% url 'product_list' %}?featured=1" class="pp-cta light">Kashf Etish</a>
+    </div>
+</section>
+
+<!-- Featured Products Grid -->
+<section class="pp-products">
+    <div class="pp-container">
+        <div class="track-wrapper">
+            <button class="track-nav-btn prev" onclick="scrollTrack(this, -400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pp-products-track">
+                {% for product in featured_products %}
+                <a href="{% url 'product_detail' product.slug %}" class="pp-product-card reveal" style="transition-delay:{{ forloop.counter0 }}00ms">
+                    <div class="pp-product-img">
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image_url.url }}" alt="{{ product.product_name }}">
+                        {% else %}
+                            <div class="pp-product-placeholder">MERIDIAN</div>
+                        {% endif %}
+                    </div>
+                    <div class="pp-product-info">
+                        {% if product.brand %}<span class="pp-product-brand">{{ product.brand.brand_name }}</span>{% endif %}
+                        <h3 class="pp-product-name">{{ product.product_name }}</h3>
+                        <span class="pp-product-price">
+                            {% if product.sale_price %}${{ product.sale_price|floatformat:0|intcomma }}{% else %}${{ product.base_price|floatformat:0|intcomma }}{% endif %}
+                        </span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            <button class="track-nav-btn next" onclick="scrollTrack(this, 400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── SECTION 5: YANGI KELGANLAR ── -->
+{% if latest_products %}
+<section class="pp-new-arrivals">
+    <div class="pp-container">
+        <div class="pp-section-header reveal">
+            <span class="pp-label">Yangi</span>
+            <h2 class="pp-section-title">Yangi Kelganlar</h2>
+        </div>
+        <div class="track-wrapper">
+            <button class="track-nav-btn prev" onclick="scrollTrack(this, -400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pp-arrivals-track">
+                {% for product in latest_products %}
+                <a href="{% url 'product_detail' product.slug %}" class="pp-arrival-item">
+                    <div class="pp-arrival-img">
+                        {% if product.images.first %}
+                            <img src="{{ product.images.first.image_url.url }}" alt="{{ product.product_name }}">
+                        {% else %}
+                            <div class="pp-product-placeholder">MERIDIAN</div>
+                        {% endif %}
+                    </div>
+                    <div class="pp-arrival-info">
+                        {% if product.brand %}<span class="pp-product-brand">{{ product.brand.brand_name }}</span>{% endif %}
+                        <h4 class="pp-product-name">{{ product.product_name }}</h4>
+                        <span class="pp-product-price">${{ product.base_price|floatformat:0|intcomma }}</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            <button class="track-nav-btn next" onclick="scrollTrack(this, 400)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── SECTION 6: BRANDS ── -->
+{% if brands %}
+<section class="pp-brands reveal">
+    <div class="pp-container">
+        <div class="pp-dealer-header">
+            <span class="pp-dealer-line"></span>
+            <p class="pp-brands-label">Jahonning Eng Yaxshi Soatlari Bo'yicha Rasmiy Diler</p>
+            <span class="pp-dealer-line"></span>
+        </div>
+        <div class="track-wrapper">
+            <button class="track-nav-btn prev" onclick="scrollTrack(this, -200)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="pp-brands-track">
+                {% for brand in brands %}
+                <a href="{% url 'product_list' %}?brand={{ brand.id }}" class="pp-brand-item">
+                    {% if brand.logo_url %}
+                        <img src="{{ brand.logo_url.url }}" alt="{{ brand.brand_name }}">
+                    {% else %}
+                        <span>{{ brand.brand_name }}</span>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+            <button class="track-nav-btn next" onclick="scrollTrack(this, 200)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ── SECTION 8: SERVICE COMMITMENT ── -->
+<section class="pp-service reveal">
+    <div class="pp-container">
+        <div class="pp-service-grid">
+            <div class="pp-service-item">
+                <div class="pp-service-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="pp-service-info">
+                    <h3>100% Asllik</h3>
+                    <p>Rasmiy distribyutorlardan original Shveysariya soatlari</p>
+                </div>
+            </div>
+            <div class="pp-service-item">
+                <div class="pp-service-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <div class="pp-service-info">
+                    <h3>Xalqaro Kafolat</h3>
+                    <p>Barcha modellarga 5 yilgacha xalqaro kafolat</p>
+                </div>
+            </div>
+            <div class="pp-service-item">
+                <div class="pp-service-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                </div>
+                <div class="pp-service-info">
+                    <h3>Xavfsiz Yetkazish</h3>
+                    <p>O'zbekiston bo'ylab 1–3 kunda sug'urtalangan holda</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+/* ═══════════════════════════════════════════════════════
+   ROYAL OAK MODERNISM — MERIDIAN HOME
+═══════════════════════════════════════════════════════ */
+
+:root {
+    --gold: #c9a84c;
+    --gold-bright: #e5c16b;
+    --deep-black: #050505;
+    --matte-black: #0a0a0a;
+}
+
+/* Containers */
+.pp-container { max-width: 1400px; margin: 0 auto; padding: 0 60px; }
+@media(max-width:768px){ .pp-container { padding: 0 24px; } }
+
+/* Labels & Links */
+.pp-label {
+    font-family: var(--font-stack); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--gold); display: block; margin-bottom: 20px;
+}
+.pp-label.light { color: rgba(255,255,255,0.7); }
+
+/* CTA Button — Modern AP Style */
+.pp-cta {
+    display: inline-block;
+    font-family: var(--font-stack); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: #fff; text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 18px 48px;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+.pp-cta::after {
+    content: ''; position: absolute; inset: 0;
+    background: var(--gold); transform: translateX(-101%);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: -1;
+}
+.pp-cta:hover { color: #000; border-color: var(--gold); }
+.pp-cta:hover::after { transform: translateX(0); }
+
+/* ─── HERO ─── */
+.pp-hero {
+    position: relative; width: 100%; height: 75vh;
+    display: flex; align-items: center; justify-content: flex-start;
+    overflow: hidden; background: var(--deep-black);
+}
+.pp-hero-bg { position: absolute; inset: 0; z-index: 0; }
+.pp-hero-bg img { 
+    width: 100%; height: 100%; object-fit: cover; 
+    filter: brightness(0.6) contrast(1.1);
+    transform: scale(1.1);
+    transition: transform 2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-hero.loaded .pp-hero-bg img { transform: scale(1); }
+
+/* Assembly Layers */
+.assembly-layer {
+    position: absolute; inset: 0; pointer-events: none;
+    background-size: cover; background-position: center;
+    opacity: 0; transition: all 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.layer-1 { 
+    background-image: radial-gradient(circle at 70% 50%, rgba(201, 168, 76, 0.1), transparent 40%);
+    transform: scale(1.2) translate(50px, -50px);
+}
+.layer-2 {
+    background-image: radial-gradient(circle at 30% 50%, rgba(255, 255, 255, 0.05), transparent 30%);
+    transform: scale(0.8) translate(-50px, 50px);
+}
+.pp-hero.loaded .assembly-layer { opacity: 1; transform: scale(1) translate(0, 0); }
+
+.pp-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, var(--deep-black) 0%, rgba(5,5,5,0.7) 40%, transparent 100%);
+    z-index: 1;
+}
+.pp-hero-content {
+    position: relative; z-index: 2;
+    padding: 0 10%; width: 100%;
+}
+.pp-eyebrow {
+    font-family: var(--font-stack); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); display: block; margin-bottom: 20px;
+}
+.pp-hero-title {
+    font-family: var(--font-stack); font-size: clamp(50px, 8vw, 100px);
+    font-weight: 900; color: #fff; line-height: 0.9;
+    margin: 0 0 24px; text-transform: uppercase; letter-spacing: -0.02em;
+}
+.hero-desc {
+    font-family: var(--font-stack); font-size: 16px; color: rgba(255,255,255,0.5);
+    margin-bottom: 40px; max-width: 450px; line-height: 1.5;
+}
+
+/* Scroll indicator */
+.pp-scroll-indicator {
+    position: absolute; bottom: 40px; right: 60px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 15px;
+    z-index: 2;
+}
+.scroll-text {
+    font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.3em; color: rgba(255,255,255,0.4);
+}
+.scroll-line {
+    width: 1px; height: 80px; background: rgba(255,255,255,0.1);
+    position: relative; overflow: hidden;
+}
+.scroll-line::after {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 100%; height: 40%; background: var(--gold);
+    animation: scrollLineAnim 2s infinite cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes scrollLineAnim {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(300%); }
+}
+
+/* ─── EDITORIAL STORY ─── */
+.pp-editorial-story {
+    display: grid; grid-template-columns: 1fr 1fr;
+    min-height: 600px; background: var(--matte-black);
+}
+@media(max-width:900px){ .pp-editorial-story { grid-template-columns: 1fr; } }
+.pp-story-image { overflow: hidden; position: relative; }
+.pp-story-image img { 
+    width: 100%; height: 100%; object-fit: cover; display: block; 
+    transition: transform 1.5s cubic-bezier(0.16, 1, 0.3, 1); 
+    filter: brightness(0.8);
+}
+.pp-editorial-story:hover .pp-story-image img { transform: scale(1.05); }
+.pp-story-content {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 80px 10%; background: var(--matte-black);
+    border-left: 1px solid rgba(255,255,255,0.03);
+}
+.pp-story-title {
+    font-family: var(--font-stack); font-size: clamp(28px, 4vw, 54px);
+    font-weight: 900; color: #fff;
+    line-height: 1.0; margin: 0 0 28px; text-transform: uppercase;
+    letter-spacing: -0.02em;
+}
+.pp-story-body {
+    font-family: var(--font-stack); font-size: 15px; line-height: 1.7;
+    color: rgba(255,255,255,0.5); margin: 0 0 40px; max-width: 450px;
+    letter-spacing: 0.01em;
+}
+
+/* ─── COLLECTIONS ─── */
+.pp-collections { 
+    padding: 100px 0; 
+    background: var(--deep-black); 
+    position: relative;
+    overflow: hidden;
+}
+.pp-collections::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(201, 168, 76, 0.08), transparent 70%);
+}
+.pp-section-header { text-align: left; margin-bottom: 60px; position: relative; z-index: 2; }
+.pp-section-title {
+    font-family: var(--font-stack); font-size: clamp(32px, 5vw, 64px);
+    font-weight: 900; color: #fff; letter-spacing: -0.03em;
+    margin: 0 0 16px; text-transform: uppercase;
+}
+
+.pp-collections-track, .pp-products-track, .pp-arrivals-track, .pp-brands-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 10px 0 40px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+    user-select: none;
+}
+.pp-collections-track::-webkit-scrollbar, 
+.pp-products-track::-webkit-scrollbar,
+.pp-arrivals-track::-webkit-scrollbar,
+.pp-brands-track::-webkit-scrollbar {
+    display: none;
+}
+.pp-collections-track:active, .pp-products-track:active, .pp-arrivals-track:active, .pp-brands-track:active {
+    cursor: grabbing;
+}
+
+.pp-collection-card {
+    flex: 0 0 320px;
+    display: block; text-decoration: none; position: relative;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: revealUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes revealUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.pp-coll-img-wrap {
+    position: relative; aspect-ratio: 1/1; overflow: hidden;
+}
+.pp-coll-img-wrap img {
+    width: 100%; height: 100%; object-fit: contain; padding: 30px;
+    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+}
+.pp-collection-card:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--gold);
+    transform: translateY(-10px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+.pp-collection-card:hover .pp-coll-img-wrap img { transform: scale(1.1); }
+
+.pp-coll-meta { padding: 24px; border-top: 1px solid rgba(255,255,255,0.03); }
+.pp-coll-name {
+    font-family: var(--font-stack); font-size: 18px; font-weight: 800;
+    color: #fff; text-transform: uppercase; letter-spacing: 0.05em;
+    margin-bottom: 6px;
+}
+.pp-coll-count {
+    font-family: var(--font-stack); font-size: 10px; font-weight: 700;
+    color: var(--gold); letter-spacing: 0.2em; text-transform: uppercase;
+}
+
+/* ─── PRODUCTS ─── */
+.pp-products { padding: 80px 0; background: var(--matte-black); }
+.pp-product-card {
+    flex: 0 0 280px;
+    display: block; text-decoration: none;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 24px;
+    padding: 20px; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: revealUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pp-product-img {
+    aspect-ratio: 1/1; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin-bottom: 24px;
+}
+.pp-product-img img { 
+    width: 100%; height: 100%; object-fit: contain; 
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 15px 30px rgba(0,0,0,0.4));
+}
+.pp-product-card:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--gold);
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+}
+.pp-product-card:hover .pp-product-img img { transform: scale(1.1); }
+.pp-product-name { font-family: var(--font-stack); font-weight: 800; font-size: 16px; margin-bottom: 10px; color: #fff; }
+.pp-product-price { font-weight: 700; color: var(--gold); font-size: 15px; }
+
+/* ─── NEW ARRIVALS ─── */
+.pp-new-arrivals { 
+    padding: 100px 0; 
+    background: var(--deep-black); 
+    position: relative;
+    overflow: hidden;
+}
+.pp-new-arrivals::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(201, 168, 76, 0.05), transparent 70%);
+}
+.pp-arrivals-track {
+    display: flex; gap: 32px; overflow-x: auto;
+    padding: 10px 0 40px; scrollbar-width: none;
+    position: relative; z-index: 2;
+}
+.pp-arrivals-track::-webkit-scrollbar { display: none; }
+.pp-arrival-item {
+    flex: 0 0 320px; text-decoration: none;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 24px; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: revealUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pp-arrival-img {
+    aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; margin-bottom: 24px;
+}
+.pp-arrival-img img { 
+    width: 100%; height: 100%; object-fit: contain; 
+    transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.5));
+}
+.pp-arrival-item:hover {
+    background: rgba(255,255,255,0.04);
+    border-color: var(--gold);
+    transform: translateY(-15px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+}
+.pp-arrival-item:hover .pp-arrival-img img { transform: scale(1.1); }
+.pp-arrival-info { text-align: left; }
+.pp-arrival-info .pp-product-brand { color: var(--gold); font-size: 10px; font-weight: 800; letter-spacing: 0.2em; margin-bottom: 10px; display: block; }
+.pp-arrival-info .pp-product-name { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+.pp-arrival-info .pp-product-price { color: var(--gold); font-size: 16px; font-weight: 700; }
+
+/* ─── BRANDS SECTION ─── */
+.pp-brands { padding: 80px 0; background: var(--deep-black); border-top: 1px solid rgba(255,255,255,0.03); }
+
+.pp-dealer-header {
+    display: flex; align-items: center; justify-content: center; gap: 30px;
+    margin-bottom: 40px;
+}
+.pp-dealer-line {
+    height: 1px; width: 60px; background: rgba(201, 168, 76, 0.2);
+    transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-brands-label { 
+    font-family: var(--font-stack); font-size: 12px; font-weight: 800; 
+    text-transform: uppercase; letter-spacing: 0.3em; color: rgba(255,255,255,0.5);
+    text-align: center; margin: 0; cursor: default;
+    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+.pp-dealer-header:hover .pp-brands-label {
+    color: var(--gold);
+    transform: scale(1.05);
+    letter-spacing: 0.4em;
+    text-shadow: 0 0 20px rgba(201, 168, 76, 0.3);
+}
+.pp-dealer-header:hover .pp-dealer-line {
+    width: 100px;
+    background: var(--gold);
+}
+@media(max-width:768px){ .pp-dealer-line { display: none; } }
+.pp-brands-track {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    padding: 10px 0 40px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+.pp-brands-track::-webkit-scrollbar { display: none; }
+.pp-brand-item {
+    flex: 0 0 160px;
+    height: 100px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    filter: grayscale(1);
+    opacity: 0.5;
+    animation: revealUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pp-brand-item:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.2);
+    filter: grayscale(0);
+    opacity: 1;
+    transform: scale(1.05);
+}
+.pp-brand-item img { height: 30px; width: auto; object-fit: contain; }
+.pp-brand-item span { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: 0.1em; }
+
+/* ─── SERVICE SECTION REDESIGN ─── */
+.pp-service { 
+    padding: 100px 0; background: var(--deep-black); 
+    border-top: 1px solid rgba(255,255,255,0.03); 
+}
+.pp-service-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+@media(max-width:900px){ .pp-service-grid { grid-template-columns: 1fr; } }
+
+.pp-service-item {
+    display: flex; align-items: center; gap: 24px;
+    padding: 40px; background: rgba(255,255,255,0.01);
+    border: 1px solid rgba(255,255,255,0.03);
+    border-radius: 4px; position: relative; overflow: hidden;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pp-service-item::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), transparent);
+    opacity: 0; transition: opacity 0.5s;
+}
+.pp-service-item:hover {
+    transform: translateY(-10px);
+    border-color: rgba(201, 168, 76, 0.4);
+    background: rgba(255,255,255,0.03);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+}
+.pp-service-item:hover::before { opacity: 1; }
+
+.pp-service-icon {
+    width: 64px; height: 64px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(201, 168, 76, 0.05);
+    border: 1px solid rgba(201, 168, 76, 0.1);
+    color: var(--gold); border-radius: 50%;
+    transition: all 0.5s; position: relative; z-index: 2;
+}
+.pp-service-icon svg { width: 30px; height: 30px; }
+.pp-service-item:hover .pp-service-icon {
+    background: var(--gold); color: #000;
+    transform: scale(1.1) rotate(15deg);
+}
+
+.pp-service-info { position: relative; z-index: 2; text-align: left; }
+.pp-service-info h3 {
+    font-family: var(--font-stack); font-size: 18px; font-weight: 800;
+    color: #fff; margin-bottom: 8px; letter-spacing: 0.02em;
+    transition: color 0.3s;
+}
+.pp-service-item:hover h3 { color: var(--gold); }
+.pp-service-info p {
+    color: rgba(255,255,255,0.4); font-size: 14px; line-height: 1.6; margin: 0;
+}
+
+/* ─── REVEAL ANIMATIONS ─── */
+.reveal { 
+    opacity: 0; transform: translateY(50px); 
+    transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ─── LUXURY HERO UPGRADES ─── */
+@keyframes goldAura {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.1); }
+}
+.gold-aura {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(201, 168, 76, 0.15), transparent 70%);
+    z-index: 1; animation: goldAura 8s infinite ease-in-out;
+    pointer-events: none;
+}
+.pp-hero-bg img { transition: transform 0.2s ease-out; }
+
+@keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+.shimmer-text span {
+    background: linear-gradient(90deg, #fff 0%, var(--gold) 40%, #fff 60%, var(--gold) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 6s linear infinite;
+}
+
+/* ── Premium CTA ── */
+.pp-cta-premium {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 45px;
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    z-index: 1;
+}
+.pp-cta-premium:hover {
+    color: #000;
+    background: var(--gold);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(201, 168, 76, 0.3);
+}
+.btn-border {
+    position: absolute; inset: 0;
+    border: 1px solid var(--gold);
+    opacity: 0.3;
+    animation: borderRotate 4s linear infinite;
+}
+@keyframes borderRotate {
+    0%, 100% { clip-path: inset(0 0 95% 0); }
+    25% { clip-path: inset(0 95% 0 0); }
+    50% { clip-path: inset(95% 0 0 0); }
+    75% { clip-path: inset(0 0 0 95%); }
+}
+
+/* ── Luxury Scroll ── */
+.pp-scroll-indicator-luxury {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%); display: flex;
+    flex-direction: column; align-items: center; gap: 15px;
+    z-index: 10;
+}
+.scroll-mouse {
+    width: 24px; height: 42px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-radius: 12px; position: relative;
+}
+.scroll-dot {
+    width: 4px; height: 8px; background: var(--gold);
+    border-radius: 2px; position: absolute;
+    top: 8px; left: 50%; transform: translateX(-50%);
+    animation: scrollMove 2s infinite ease-in-out;
+}
+@keyframes scrollMove {
+    0% { transform: translate(-50%, 0); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translate(-50%, 15px); opacity: 0; }
+}
+
+.anim-line { opacity: 0; transform: translateY(30px); animation: ppFadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes ppFadeUp { to { opacity: 1; transform: translateY(0); } }
+
+/* Removed old classes */
+.luxury-section, .dark-section, .luxury-hero, .editorial-banner { display: none !important; }
+</style>
+
+<script>
+(function(){
+    document.addEventListener('DOMContentLoaded', function() {
+        const hero = document.querySelector('.pp-hero');
+        if(hero) {
+            setTimeout(() => hero.classList.add('loaded'), 100);
+            
+            // Mouse Parallax
+            hero.addEventListener('mousemove', function(e) {
+                const scrolled = window.pageYOffset;
+                if (scrolled > window.innerHeight) return;
+
+                const { clientX, clientY } = e;
+                const { innerWidth, innerHeight } = window;
+                
+                const moveX = (clientX - innerWidth / 2) / innerWidth;
+                const moveY = (clientY - innerHeight / 2) / innerHeight;
+
+                const mainImg = document.getElementById('hero-main-img');
+                const layer1 = document.querySelector('.layer-1');
+                const layer2 = document.querySelector('.layer-2');
+
+                if(mainImg) mainImg.style.transform = `scale(1.05) translate(${moveX * 30}px, ${moveY * 30}px)`;
+                if(layer1) layer1.style.transform = `translate(${50 + moveX * 60}px, ${-50 + moveY * 60}px) scale(1.1)`;
+                if(layer2) layer2.style.transform = `translate(${-50 - moveX * 60}px, ${50 - moveY * 60}px) scale(0.9)`;
+            });
+
+            window.addEventListener('scroll', function() {
+                const scrolled = window.pageYOffset;
+                if (scrolled < window.innerHeight) {
+                    const content = document.querySelector('.hero-text-wrap');
+                    if(content) content.style.transform = `translateY(${scrolled * 0.3}px)`;
+                    if(content) content.style.opacity = 1 - scrolled / 800;
+                }
+            }, { passive: true });
+        }
+        const revealObs = new IntersectionObserver(function(entries){
+            entries.forEach(function(e){
+                if(e.isIntersecting) e.target.classList.add('visible');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+        document.querySelectorAll('.reveal').forEach(function(el){ revealObs.observe(el); });
+
+        // Drag Scroll Implementation
+        const tracks = document.querySelectorAll('.pp-collections-track, .pp-products-track, .pp-arrivals-track, .pp-brands-track');
+        tracks.forEach(track => {
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            track.addEventListener('mousedown', (e) => {
+                isDown = true;
+                track.classList.add('active');
+                startX = e.pageX - track.offsetLeft;
+                scrollLeft = track.scrollLeft;
+            });
+            track.addEventListener('mouseleave', () => {
+                isDown = false;
+                track.classList.remove('active');
+            });
+            track.addEventListener('mouseup', () => {
+                isDown = false;
+                track.classList.remove('active');
+            });
+            track.addEventListener('mousemove', (e) => {
+                if(!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - track.offsetLeft;
+                const walk = (x - startX) * 2;
+                track.scrollLeft = scrollLeft - walk;
+            });
+        });
+    });
+})();
+</script>
+
+{% endblock %}

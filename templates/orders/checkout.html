@@ -1,0 +1,1047 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}To'lov — MERIDIAN{% endblock %}
+
+{% block content %}
+<div class="meridian-checkout-page">
+
+
+    <div class="checkout-layout">
+
+        <!-- Left: Form -->
+        <div class="checkout-form-col">
+
+            <form method="POST" id="checkout-form">
+                {% csrf_token %}
+
+                <!-- Step 1: Delivery Address -->
+                <div class="checkout-section">
+                    <div class="checkout-section-label" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <span class="step-badge">1</span>
+                            <h2 style="margin: 0;">Yetkazib berish manzili</h2>
+                        </div>
+                        <button type="button" onclick="openAddressModal()" style="background: transparent; color: #0071e3; border: none; font-size: 14px; font-weight: 600; cursor: pointer; padding: 6px 12px; border-radius: 99px; transition: background 0.2s;" onmouseover="this.style.background='rgba(0,113,227,0.1)'" onmouseout="this.style.background='transparent'">+ Yangi manzil</button>
+                    </div>
+
+                    {% if addresses %}
+                        <div class="address-cards-list" id="checkout-address-list">
+                            {% for addr in addresses %}
+                            <div style="position: relative;" id="addr-row-{{ addr.id }}">
+                                <label class="address-card-option {% if addr.is_default %}selected{% endif %}">
+                                    <input type="radio" name="address_id" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} class="address-radio">
+                                    <div class="address-card-inner" style="padding-right: 60px;">
+                                        <div class="address-card-check">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                        </div>
+                                        <div class="address-card-body" style="flex: 1;">
+                                            <strong>{{ addr.full_name }}</strong>
+                                            {% if addr.is_default %}<span class="default-badge">Asosiy</span>{% endif %}
+                                            <p>{{ addr.street_address }}, {{ addr.city }}{% if addr.region %}, {{ addr.region }}{% endif %}</p>
+                                            {% if addr.phone %}<p class="address-phone">{{ addr.phone }}</p>{% endif %}
+                                        </div>
+                                    </div>
+                                </label>
+                                <div style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); z-index: 9999;">
+                                    <button type="button" data-addr-id="{{ addr.id }}" class="ajax-delete-address" style="background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: pointer; color: #ff3b30; padding: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s; position: relative;" onmouseover="this.style.background='#fff0f0'" onmouseout="this.style.background='white'" title="O'chirish">
+                                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" style="pointer-events:none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="checkout-empty-notice" style="text-align: center; padding: 40px 20px; background: #f5f5f7; border-radius: 16px; margin-bottom: 24px;">
+                            <svg viewBox="0 0 24 24" width="32" height="32" stroke="#86868b" stroke-width="1.5" fill="none" style="margin-bottom: 12px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                            <p style="color: #6e6e73; font-size: 15px; margin-bottom: 16px;">Hali hech qanday manzil qo'shilmagan.</p>
+                            <button type="button" onclick="openAddressModal()" style="background: #1d1d1f; color: white; border: none; font-size: 14px; font-weight: 600; padding: 10px 20px; border-radius: 99px; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">Topshirish manzilini qo'shish</button>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Step 2: Payment Method -->
+                <div class="checkout-section">
+                    <div class="checkout-section-label">
+                        <span class="step-badge">2</span>
+                        <h2>To'lov usuli</h2>
+                    </div>
+
+                    <div class="payment-options">
+                        <label class="payment-option selected" data-method="cash">
+                            <input type="radio" name="payment_method" value="cash" checked class="payment-radio">
+                            <div class="payment-option-inner">
+                                <div class="payment-icon">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+                                </div>
+                                <div class="payment-info">
+                                    <strong>Naqd pul</strong>
+                                    <span>Yetkazib berishda to'lash (COD)</span>
+                                </div>
+                                <div class="payment-check">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option" data-method="card">
+                            <input type="radio" name="payment_method" value="card" class="payment-radio">
+                            <div class="payment-option-inner">
+                                <div class="payment-icon">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+                                </div>
+                                <div class="payment-info">
+                                    <strong>Plastik karta</strong>
+                                    <span>Uzcard / Humo</span>
+                                </div>
+                                <div class="payment-check">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option" data-method="transfer">
+                            <input type="radio" name="payment_method" value="transfer" class="payment-radio">
+                            <div class="payment-option-inner">
+                                <div class="payment-icon">
+                                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.5" fill="none"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                </div>
+                                <div class="payment-info">
+                                    <strong>Bank o'tkazmasi</strong>
+                                    <span>Hisob raqamidan to'lash</span>
+                                </div>
+                                <div class="payment-check">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <aside class="checkout-summary-col">
+            <div class="checkout-summary-sticky">
+                <h3 class="summary-title">Buyurtma xulosasi</h3>
+
+                <div class="summary-items">
+                    {% for item in cart_items %}
+                    <div class="summary-item">
+                        <div class="summary-item-img">
+                            {% if item.product.images.first %}
+                                <img src="{{ item.product.images.first.image_url.url }}" alt="{{ item.product.product_name }}">
+                            {% else %}
+                                <span>✦</span>
+                            {% endif %}
+                            <span class="summary-item-qty">{{ item.quantity }}</span>
+                        </div>
+                        <div class="summary-item-name">{{ item.product.product_name|truncatewords:5 }}</div>
+                        <div class="summary-item-price">${{ item.item_total|floatformat:0|intcomma }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-breakdown">
+                    <div class="summary-row">
+                        <span>Mahsulotlar narxi</span>
+                        <span>${{ total|floatformat:0|intcomma }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Yetkazib berish</span>
+                        <span style="color: #34c759; font-weight: 500;">Bepul</span>
+                    </div>
+                </div>
+
+                <div class="summary-total">
+                    <span class="total-label">Jami to'lov</span>
+                    <span class="total-amount">${{ total|floatformat:0|intcomma }}</span>
+                </div>
+
+                <button type="submit" form="checkout-form" class="checkout-submit-btn premium-btn" id="checkout-submit-btn">
+                    <span>Buyurtmani tasdiqlash</span>
+                    <div class="btn-glow"></div>
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+
+                <p class="checkout-security-note">
+                    <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    Ma'lumotlaringiz xavfsiz va himoyalangan
+                </p>
+            </div>
+        </aside>
+
+    </div>
+</div>
+
+
+
+<style>
+.meridian-checkout-page {
+    min-height: 100vh;
+    background: #0a0a0a;
+}
+
+.checkout-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 48px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(20px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.checkout-back-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+    width: 160px;
+}
+.checkout-back-link:hover { color: var(--text-primary); }
+
+.checkout-logo {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.checkout-layout {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 0;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    gap: 60px;
+}
+
+@media (max-width: 900px) {
+    .checkout-layout { grid-template-columns: 1fr; gap: 30px; }
+    .checkout-header { padding: 16px 20px; }
+}
+
+/* Form Column */
+.checkout-form-col { display: flex; flex-direction: column; gap: 24px; }
+
+.checkout-section {
+    background: rgba(255,255,255,0.03);
+    border-radius: 20px;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+}
+
+.checkout-section-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.checkout-section-label h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+    color: #fff;
+}
+
+.step-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+/* Address cards */
+.address-cards-list { display: flex; flex-direction: column; gap: 10px; }
+
+.address-card-option { cursor: pointer; }
+.address-card-option input[type="radio"] { display: none; }
+
+.address-card-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    transition: all 0.2s;
+    background: rgba(255,255,255,0.02);
+}
+
+.address-card-option.selected .address-card-inner,
+.address-card-option:hover .address-card-inner {
+    border-color: var(--brand-blue);
+    background: rgba(255,255,255,0.05);
+}
+
+.address-card-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    transition: all 0.2s;
+    color: transparent;
+}
+
+.address-card-option.selected .address-card-check {
+    background: var(--brand-blue);
+    border-color: var(--brand-blue);
+    color: white;
+}
+
+.address-card-body strong { font-size: 15px; font-weight: 600; color: #fff; }
+.address-card-body p { font-size: 13px; color: rgba(255,255,255,0.4); margin: 4px 0 0; line-height: 1.5; }
+.address-phone { margin-top: 4px !important; color: #fff !important; }
+
+.default-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    background: rgba(0,113,227,0.1);
+    color: var(--brand-blue);
+    border-radius: 20px;
+    padding: 2px 8px;
+    margin-left: 8px;
+}
+
+.checkout-empty-notice {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    background: #fafafa;
+    border-radius: 12px;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Payment options */
+.payment-options { display: flex; flex-direction: column; gap: 10px; }
+.payment-option { cursor: pointer; }
+.payment-option input[type="radio"] { display: none; }
+
+.payment-option-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border: 2px solid rgba(255,255,255,0.05);
+    border-radius: 18px;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Cash Selected */
+.payment-option[data-method="cash"].selected .payment-option-inner {
+    border-color: #0071e3;
+    background: rgba(0, 113, 227, 0.03);
+    box-shadow: 0 10px 25px rgba(0, 113, 227, 0.08);
+    transform: translateY(-2px);
+}
+.payment-option[data-method="cash"].selected .payment-icon {
+    background: #0071e3;
+    color: #fff;
+    transform: scale(1.1);
+}
+.payment-option[data-method="cash"].selected .payment-check {
+    background: #0071e3;
+    border-color: #0071e3;
+    color: #fff;
+}
+
+/* Card Selected */
+.payment-option[data-method="card"].selected .payment-option-inner {
+    border-color: #937a4a;
+    background: rgba(147, 122, 74, 0.04);
+    box-shadow: 0 10px 25px rgba(147, 122, 74, 0.1);
+    transform: translateY(-2px);
+}
+.payment-option[data-method="card"].selected .payment-icon {
+    background: #937a4a;
+    color: #fff;
+    transform: scale(1.1);
+}
+.payment-option[data-method="card"].selected .payment-check {
+    background: #937a4a;
+    border-color: #937a4a;
+    color: #fff;
+}
+
+/* Transfer Selected */
+.payment-option[data-method="transfer"].selected .payment-option-inner {
+    border-color: #34c759;
+    background: rgba(52, 199, 89, 0.04);
+    box-shadow: 0 10px 25px rgba(52, 199, 89, 0.1);
+    transform: translateY(-2px);
+}
+.payment-option[data-method="transfer"].selected .payment-icon {
+    background: #34c759;
+    color: #fff;
+    transform: scale(1.1);
+}
+.payment-option[data-method="transfer"].selected .payment-check {
+    background: #34c759;
+    border-color: #34c759;
+    color: #fff;
+}
+
+.payment-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+    color: #fff;
+}
+
+.payment-info { flex: 1; }
+.payment-info strong { display: block; font-size: 16px; font-weight: 700; color: #fff; }
+.payment-info span { font-size: 13px; color: #86868b; margin-top: 2px; display: block; }
+
+.payment-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    flex-shrink: 0;
+}
+
+.payment-option.selected .payment-check {
+    background: var(--brand-blue);
+    border-color: var(--brand-blue);
+    color: white;
+}
+
+/* Summary Column */
+.checkout-summary-col { position: relative; }
+
+.checkout-summary-sticky {
+    position: sticky;
+    top: 90px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 20px;
+    padding: 28px;
+    border: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(20px);
+}
+
+.summary-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    color: #fff;
+}
+
+.summary-items { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.summary-item-img {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    overflow: visible;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.summary-item-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.summary-item-qty {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 20px;
+    height: 20px;
+    background: var(--brand-blue);
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.summary-item-name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #fff;
+}
+
+.summary-item-price {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: #fff;
+}
+
+.summary-breakdown {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: rgba(255,255,255,0.4);
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 24px 0;
+    margin-bottom: 24px;
+}
+
+.total-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.total-amount {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+}
+
+.checkout-submit-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 20px 24px;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 18px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+}
+
+.checkout-submit-btn.premium-btn {
+    background: #fff;
+    box-shadow: 0 15px 35px rgba(255,255,255,0.1);
+}
+
+.checkout-submit-btn.premium-btn:hover {
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 20px 45px rgba(255,255,255,0.15);
+    background: #f8f8f8;
+}
+
+.checkout-submit-btn.premium-btn:active {
+    transform: translateY(-1px) scale(0.99);
+}
+
+.btn-glow {
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: 0.6s;
+}
+
+.checkout-submit-btn:hover .btn-glow {
+    left: 100%;
+}
+
+.checkout-security-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 16px;
+    text-align: center;
+}
+</style>
+
+<script>
+const CHECKOUT_URL = "{% url 'checkout' %}";
+const CSRF_TOKEN = '{{ csrf_token }}';
+
+// ─── Validation & Auto-select (runs at page load) ─────────────────────
+function validateCheckoutState() {
+    const submitBtn = document.getElementById('checkout-submit-btn');
+    if (!submitBtn) return;
+    const hasAddress = document.querySelector('input[name="address_id"]:checked');
+    if (hasAddress) {
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+        submitBtn.style.cursor = 'pointer';
+        submitBtn.innerHTML = `<span>Buyurtmani tasdiqlash</span><div class="btn-glow"></div><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
+    } else {
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.5';
+        submitBtn.style.cursor = 'not-allowed';
+        submitBtn.innerHTML = `<span>Manzil tanlang</span><div class="btn-glow"></div><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>`;
+    }
+}
+
+// Auto-select first address if none checked
+(function() {
+    const allAddresses = document.querySelectorAll('input[name="address_id"]');
+    if (allAddresses.length > 0) {
+        let isChecked = false;
+        allAddresses.forEach(radio => { if (radio.checked) isChecked = true; });
+        if (!isChecked) {
+            allAddresses[0].checked = true;
+            allAddresses[0].closest('.address-card-option').classList.add('selected');
+        }
+    }
+    validateCheckoutState();
+})();
+
+// Re-validate on radio change
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.name === 'address_id') {
+        validateCheckoutState();
+        document.querySelectorAll('.address-card-option').forEach(el => el.classList.remove('selected'));
+        e.target.closest('.address-card-option').classList.add('selected');
+    }
+});
+
+// Address card visual selection (also handle via radio change above)
+document.querySelectorAll('.address-card-option input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.address-card-option').forEach(opt => opt.classList.remove('selected'));
+        this.closest('.address-card-option').classList.add('selected');
+    });
+});
+
+// Payment method radio logic
+document.querySelectorAll('.payment-option input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.payment-option').forEach(opt => opt.classList.remove('selected'));
+        this.closest('.payment-option').classList.add('selected');
+    });
+});
+function openAddressModal() {
+    document.getElementById('add-address-modal').style.display = 'flex';
+    document.body.style.overflow = 'hidden'; 
+}
+
+function closeAddressModal() {
+    document.getElementById('add-address-modal').style.display = 'none';
+    document.body.style.overflow = '';
+    document.getElementById('add-address-form').reset();
+}
+
+// ─── AJAX: Delete Address ───────────────────────────────────────────
+document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.ajax-delete-address');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const addrId = btn.dataset.addrId;
+    const row = document.getElementById('addr-row-' + addrId);
+    // Animate out
+    row.style.transition = 'opacity 0.3s, transform 0.3s';
+    row.style.opacity = '0.4';
+    row.style.transform = 'scale(0.98)';
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', CSRF_TOKEN);
+    formData.append('action', 'delete_address');
+    formData.append('address_id', addrId);
+    fetch(CHECKOUT_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            row.style.transform = 'translateX(20px)';
+            row.style.opacity = '0';
+            setTimeout(() => {
+                row.remove();
+                validateCheckoutState();
+                // Show empty state if no addresses left
+                const remaining = document.querySelectorAll('#checkout-address-list [id^="addr-row-"]');
+                if (remaining.length === 0) {
+                    document.getElementById('checkout-address-list').innerHTML = `
+                        <div style="text-align:center;padding:40px 20px;background:#f5f5f7;border-radius:16px;">
+                            <p style="color:#6e6e73;font-size:15px;margin-bottom:16px;">Hali hech qanday manzil qo'shilmagan.</p>
+                            <button type="button" onclick="openAddressModal()" style="background:#1d1d1f;color:white;border:none;font-size:14px;font-weight:600;padding:10px 20px;border-radius:99px;cursor:pointer;">Manzil qo'shish</button>
+                        </div>`;
+                }
+            }, 300);
+        } else {
+            row.style.opacity = '1';
+            row.style.transform = 'none';
+        }
+    })
+    .catch(() => {
+        row.style.opacity = '1';
+        row.style.transform = 'none';
+    });
+});
+
+// ─── AJAX: Add Address ───────────────────────────────────────────────
+document.getElementById('add-address-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const form = this;
+    const submitBtn = form.querySelector('[type="submit"]');
+    const origText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '...';
+    submitBtn.disabled = true;
+    const formData = new FormData(form);
+    fetch(CHECKOUT_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            const addr = data.address;
+            const list = document.getElementById('checkout-address-list');
+            // If empty state shown, replace with list container
+            if (!list) {
+                const section = document.querySelector('.address-cards-list') || document.querySelector('.checkout-empty-notice').parentElement;
+                section.innerHTML = '<div class="address-cards-list" id="checkout-address-list"></div>';
+            }
+            const isFirst = !document.querySelector('#checkout-address-list input[name="address_id"]');
+            const row = document.createElement('div');
+            row.id = 'addr-row-' + addr.id;
+            row.style.position = 'relative';
+            row.style.opacity = '0';
+            row.style.transform = 'translateY(10px)';
+            row.innerHTML = `
+                <label class="address-card-option${isFirst ? ' selected' : ''}">
+                    <input type="radio" name="address_id" value="${addr.id}" ${isFirst ? 'checked' : ''} class="address-radio">
+                    <div class="address-card-inner" style="padding-right: 60px;">
+                        <div class="address-card-check">
+                            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        </div>
+                        <div class="address-card-body" style="flex: 1;">
+                            <strong>${addr.full_name}</strong>
+                            ${addr.is_default ? '<span class="default-badge">Asosiy</span>' : ''}
+                            <p>${addr.street_address}, ${addr.city}${addr.region ? ', ' + addr.region : ''}</p>
+                            ${addr.phone ? '<p class="address-phone">' + addr.phone + '</p>' : ''}
+                        </div>
+                    </div>
+                </label>
+                <div style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); z-index: 9999;">
+                    <button type="button" data-addr-id="${addr.id}" class="ajax-delete-address" style="background: white; border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 4px 6px rgba(0,0,0,0.1); cursor: pointer; color: #ff3b30; padding: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="O'chirish">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" style="pointer-events:none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                    </button>
+                </div>`;
+            document.getElementById('checkout-address-list').appendChild(row);
+            requestAnimationFrame(() => {
+                row.style.transition = 'opacity 0.3s, transform 0.3s';
+                row.style.opacity = '1';
+                row.style.transform = 'none';
+            });
+            closeAddressModal();
+            validateCheckoutState();
+        } else {
+            alert(data.error || "Xatolik yuz berdi");
+        }
+        submitBtn.innerHTML = origText;
+        submitBtn.disabled = false;
+    })
+    .catch(() => {
+        submitBtn.innerHTML = origText;
+        submitBtn.disabled = false;
+    });
+});
+
+</script>
+
+{% endblock %}
+
+{% block floating_cart %}
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<!-- Add Address Modal -->
+<div id="add-address-modal" onclick="if(event.target === this) closeAddressModal();" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+    <div style="background: rgba(30,30,30,0.9); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); backdrop-filter: blur(20px);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: #fff; margin: 0; letter-spacing: -0.01em;">Yangi manzil qo'shish</h3>
+            <button type="button" onclick="closeAddressModal()" style="background: rgba(255,255,255,0.05); border: none; width: 32px; height: 32px; border-radius: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        
+        <form id="add-address-form" method="POST" action="{% url 'checkout' %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add_address">
+            <input type="hidden" id="co_lat" name="latitude">
+            <input type="hidden" id="co_lng" name="longitude">
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px;">To'liq ism</label>
+                    <input type="text" name="full_name" required style="width: 100%; height: 44px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0 16px; font-size: 15px; outline: none; transition: all 0.2s; box-sizing:border-box; color:#fff;" onfocus="this.style.borderColor='var(--brand-blue)'; this.style.background='rgba(255,255,255,0.08)';" onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05)';">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px;">Telefon raqam</label>
+                    <div style="display:flex; align-items:center; background:rgba(255,255,255,0.05); border:1.5px solid rgba(255,255,255,0.1); border-radius:12px; overflow:hidden; height:44px; transition:all 0.2s;" id="co-phone-wrap">
+                        <span style="padding:0 8px 0 14px; font-size:15px; font-weight:600; color:#fff; flex-shrink:0; user-select:none;">+998</span>
+                        <input type="text" id="co_phone" name="phone" required placeholder="91 102 14 15" maxlength="9" minlength="9" inputmode="numeric"
+                            style="flex:1; height:100%; border:none; background:transparent; font-size:15px; outline:none; padding:0 12px 0 0; box-shadow:none; color:#fff;"
+                            onfocus="document.getElementById('co-phone-wrap').style.borderColor='var(--brand-blue)'; document.getElementById('co-phone-wrap').style.background='rgba(255,255,255,0.08)';"
+                            onblur="document.getElementById('co-phone-wrap').style.borderColor='rgba(255,255,255,0.1)'; document.getElementById('co-phone-wrap').style.background='rgba(255,255,255,0.05)';">
+                    </div>
+                    <small style="font-size:11px; color:rgba(255,255,255,0.4); margin-top:4px; display:block;">Masalan: 91 102 14 15 (9 ta raqam)</small>
+                </div>
+            </div>
+
+            <!-- Geolocation Button -->
+            <button type="button" id="co-geo-btn" onclick="coDetectLocation()" style="
+                display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+                background:rgba(0,113,227,0.1); color:var(--brand-blue);
+                border:1.5px solid rgba(0,113,227,0.25); border-radius:14px; padding:12px 16px;
+                font-size:14px; font-weight:600; cursor:pointer;
+                transition:all 0.2s; margin-bottom:14px; box-sizing:border-box;
+            " onmouseover="this.style.background='rgba(0,113,227,0.15)'; this.style.borderColor='var(--brand-blue)'" onmouseout="if(!coGeoSuccess){this.style.background='rgba(0,113,227,0.1)'; this.style.borderColor='rgba(0,113,227,0.25)';}">
+                <div style="width:30px; height:30px; border-radius:9px; background:linear-gradient(135deg,#0071e3,#5bc0ff); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="white" stroke-width="2" fill="none">
+                        <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                        <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+                        <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+                    </svg>
+                </div>
+                <span id="co-geo-text">Joylashuvimni avtomatik aniqlash</span>
+            </button>
+
+            <!-- Leaflet Map -->
+            <div id="co-addr-map" style="height:180px; border-radius:14px; overflow:hidden; margin-bottom:14px; display:none; border:1.5px solid rgba(0,0,0,0.1);"></div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px;">Shahar / Tuman</label>
+                    <input type="text" id="co_city" name="city" required style="width: 100%; height: 44px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0 16px; font-size: 15px; outline: none; transition: all 0.2s; box-sizing:border-box; color:#fff;" onfocus="this.style.borderColor='var(--brand-blue)'; this.style.background='rgba(255,255,255,0.08)';" onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05) ;'">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px;">Viloyat (ixtiyoriy)</label>
+                    <input type="text" id="co_region" name="region" style="width: 100%; height: 44px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0 16px; font-size: 15px; outline: none; transition: all 0.2s; box-sizing:border-box; color:#fff;" onfocus="this.style.borderColor='var(--brand-blue)'; this.style.background='rgba(255,255,255,0.08)';" onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05) ;'">
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 8px;">Ko'cha va uy raqami / Mo'ljal</label>
+                <input type="text" id="co_street" name="street_address" required style="width: 100%; height: 44px; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0 16px; font-size: 15px; outline: none; transition: all 0.2s; box-sizing:border-box; color:#fff;" onfocus="this.style.borderColor='var(--brand-blue)'; this.style.background='rgba(255,255,255,0.08)';" onblur="this.style.borderColor='rgba(255,255,255,0.1)'; this.style.background='rgba(255,255,255,0.05)';">
+            </div>
+            
+            <button type="submit" style="width: 100%; height: 50px; background: #fff; color: #000; border: none; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                Saqlash va qo'llash
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+let coMap = null, coGeoSuccess = false;
+
+function openAddressModal() {
+    const modal = document.getElementById('add-address-modal');
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+    // Reset geo state
+    coGeoSuccess = false;
+    const btn = document.getElementById('co-geo-btn');
+    const geoText = document.getElementById('co-geo-text');
+    if (btn) { btn.style.background='#f0f7ff'; btn.style.borderColor='rgba(0,113,227,0.25)'; btn.style.color='#0071e3'; }
+    if (geoText) geoText.textContent = 'Joylashuvimni avtomatik aniqlash';
+    if (document.getElementById('co-addr-map')) document.getElementById('co-addr-map').style.display='none';
+    if (coMap) { coMap.remove(); coMap = null; }
+}
+
+function coDetectLocation() {
+    const btn = document.getElementById('co-geo-btn');
+    const geoText = document.getElementById('co-geo-text');
+    geoText.textContent = 'Aniqlanmoqda...';
+    btn.disabled = true; btn.style.opacity = '0.7';
+    if (!navigator.geolocation) {
+        alert('Brauzeringiz joylashuvni qo\'llab-quvvatlamaydi');
+        btn.disabled=false; btn.style.opacity='1'; return;
+    }
+    navigator.geolocation.getCurrentPosition(async function(pos) {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        document.getElementById('co_lat').value = lat;
+        document.getElementById('co_lng').value = lng;
+        const mapEl = document.getElementById('co-addr-map');
+        mapEl.style.display = 'block';
+        setTimeout(async function() {
+            if (!coMap) {
+                coMap = L.map('co-addr-map').setView([lat, lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '\u00a9 OpenStreetMap'
+                }).addTo(coMap);
+            } else { coMap.setView([lat, lng], 15); }
+            const marker = L.marker([lat, lng], {draggable: true}).addTo(coMap);
+            coMap.invalidateSize();
+            marker.on('dragend', async function(e) {
+                const p = e.target.getLatLng();
+                document.getElementById('co_lat').value = p.lat;
+                document.getElementById('co_lng').value = p.lng;
+                await coReverseGeocode(p.lat, p.lng);
+            });
+            await coReverseGeocode(lat, lng);
+            coGeoSuccess = true;
+            geoText.textContent = '\u2713 Joylashuv aniqlandi!';
+            btn.style.background = '#f0fdf4';
+            btn.style.borderColor = '#34c759';
+            btn.style.color = '#15803d';
+            btn.querySelector('div').style.background = 'linear-gradient(135deg,#34c759,#8eea9b)';
+            btn.disabled = false; btn.style.opacity = '1';
+        }, 100);
+    }, function() {
+        alert('Joylashuvga ruxsat berilmadi. Brauzer sozlamalarini tekshiring.');
+        geoText.textContent = 'Joylashuvimni avtomatik aniqlash';
+        btn.disabled=false; btn.style.opacity='1';
+    }, {timeout:10000});
+}
+
+async function coReverseGeocode(lat, lng) {
+    try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=uz`);
+        const d = await r.json();
+        const a = d.address || {};
+        const city = a.city || a.town || a.village || a.county || '';
+        const region = a.state || a.region || '';
+        const road = a.road || '';
+        const house = a.house_number || '';
+        const street = [road, house].filter(Boolean).join(' ');
+        if (city) document.getElementById('co_city').value = city;
+        if (region) document.getElementById('co_region').value = region;
+        if (street) document.getElementById('co_street').value = street;
+    } catch(e) { /* silent */ }
+}
+
+// +998 prefix protection for checkout phone
+document.addEventListener('DOMContentLoaded', function() {
+    const coPhoneInp = document.getElementById('co_phone');
+    if (coPhoneInp) {
+        coPhoneInp.addEventListener('input', function() {
+            // Only digits, max 9
+            this.value = this.value.replace(/\D/g, '').slice(0, 9);
+        });
+        coPhoneInp.addEventListener('keydown', function(e) {
+            const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+            if (allowed.includes(e.key)) return;
+            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+        const form = coPhoneInp.closest('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const digits = coPhoneInp.value.replace(/\D/g, '');
+                if (digits.length !== 9) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    const wrap = document.getElementById('co-phone-wrap');
+                    wrap.style.borderColor = '#ff3b30';
+                    wrap.style.boxShadow = '0 0 0 4px rgba(255,59,48,0.15)';
+                    coPhoneInp.focus();
+                    // Show error hint
+                    let hint = document.getElementById('co-phone-hint');
+                    if (!hint) {
+                        hint = document.createElement('small');
+                        hint.id = 'co-phone-hint';
+                        hint.style.cssText = 'color:#ff3b30; font-size:11px; margin-top:4px; display:block;';
+                        wrap.parentElement.appendChild(hint);
+                    }
+                    hint.textContent = 'Telefon raqam 9 ta raqamdan iborat bo\'lishi kerak';
+                    return false;
+                }
+                coPhoneInp.value = '+998' + digits;
+            }, true);
+            coPhoneInp.addEventListener('input', function() {
+                const wrap = document.getElementById('co-phone-wrap');
+                if (wrap) { wrap.style.borderColor = ''; wrap.style.boxShadow = ''; }
+                const hint = document.getElementById('co-phone-hint');
+                if (hint) hint.textContent = '';
+            });
+        }
+    }
+});
+</script>
+
+<style>
+@keyframes scaleUp {
+    0% { transform: scale(0.95); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Modal inputs - exclude phone wrapper inner input */
+#add-address-form input[type="text"]:not(#co_phone):focus {
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.15);
+}
+/* Phone wrapper inner input - no individual glow, wrapper handles it */
+#co_phone:focus {
+    box-shadow: none !important;
+    outline: none !important;
+}
+#co-phone-wrap:focus-within {
+    box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.1);
+}
+</style>
+{% endblock floating_cart %}

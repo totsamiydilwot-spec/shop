@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}{% if current_section == 'history' %}Bizning Tariximiz{% else %}Biz Bilan Aloqa{% endif %} — MERIDIAN{% endblock %}
+
+{% block content %}
+<div class="meridian-help-page">
+    
+    <!-- ── NAVIGATION OVERLAY ── -->
+    <div class="help-top-nav-overlay">
+        <div class="pp-container">
+            <div class="help-nav-top">
+                <a href="{% url 'home' %}" class="help-btn-modern home-btn">
+                    <div class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <span>BOSH SAHIFAGA</span>
+                </a>
+                <a href="javascript:history.back()" class="help-btn-modern back-btn">
+                    <div class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    </div>
+                    <span>ORQAGA QAYTISH</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="help-content-wrap">
+        <div class="pp-container">
+            <div class="help-sections">
+                
+                {% if current_section == 'history' %}
+                <!-- ── BIZNING TARIXIMIZ ── -->
+                <section id="history" class="help-section reveal">
+                    <div class="help-sec-header">
+                        <span class="pp-label">MERIDIAN MEROSI</span>
+                        <h2 class="help-sec-title">Bizning Tariximiz</h2>
+                    </div>
+                    <div class="history-rich-content">
+                        <div class="history-quote">
+                            "Vaqt — bu biz ega bo'lgan eng qimmatbaho boylikdir."
+                        </div>
+                        <div class="history-text-grid">
+                            <p>Meridian 2010-yilda Toshkent shahrida, yuqori sifatli Shveysariya soatlarini O'zbekiston bo'ylab yagona rasmiy dileri bo'lish maqsadida tashkil etilgan. Bizning yo'limiz kichik bir do'kondan boshlanib, bugungi kunda mintaqadagi eng nufuzli luxury-storefrontga aylandi.</p>
+                            <p>O'tgan yillar davomida biz Rolex, Patek Philippe va Audemars Piguet kabi jahonning eng yetakchi brendlari bilan mustahkam aloqalar o'rnatdik. Bizning maqsadimiz — shunchaki soat sotish emas, balki avloddan-avlodga o'tuvchi san'at asarlarini taqdim etishdir.</p>
+                        </div>
+                    </div>
+                </section>
+                {% else %}
+                <!-- ── BIZ BILAN ALOQA ── -->
+                <section id="contact" class="help-section reveal">
+                    <div class="help-sec-header">
+                        <span class="pp-label">BOG'LANISH</span>
+                        <h2 class="help-sec-title">Biz Bilan Aloqa</h2>
+                    </div>
+                    <div class="help-contact-grid">
+                        <div class="help-contact-item">
+                            <h4>TELEFON</h4>
+                            <a href="tel:{{ site_settings.contact_phone|default:'+998712000000'|cut:' ' }}">{{ site_settings.contact_phone|default:"+998 71 200 00 00" }}</a>
+                            <p>Du-Shab 9:00 - 21:00</p>
+                        </div>
+                        <div class="help-contact-item">
+                            <h4>EMAIL</h4>
+                            <a href="mailto:{{ site_settings.contact_email|default:'support@meridian.uz' }}">{{ site_settings.contact_email|default:"support@meridian.uz" }}</a>
+                            <p>24/7 Elektron pochta</p>
+                        </div>
+                    </div>
+                </section>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ── HELP PAGE STYLES ── */
+.meridian-help-page {
+    background: var(--deep-black);
+    color: #fff;
+    min-height: 100vh;
+}
+
+/* Hide Global Nav and Footer */
+.luxury-nav, 
+.luxury-footer, 
+.footer-newsletter-horizontal { 
+    display: none !important; 
+}
+
+/* Nav Overlay */
+.help-top-nav-overlay {
+    position: fixed; top: 0; left: 0; width: 100%;
+    z-index: 9999; padding: 40px 0;
+    pointer-events: none;
+}
+
+.help-nav-top {
+    display: flex; gap: 24px;
+}
+
+/* Modern Pill Buttons */
+.help-btn-modern {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 24px 10px 10px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 100px;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-icon {
+    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.05); border-radius: 50%;
+    color: #fff; transition: all 0.5s;
+}
+.btn-icon svg { width: 18px; height: 18px; }
+.help-btn-modern span {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.15em;
+    color: rgba(255,255,255,0.5); transition: all 0.3s;
+}
+
+.help-btn-modern:hover {
+    background: #fff; border-color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+}
+.help-btn-modern:hover .btn-icon { background: #000; color: #fff; transform: rotate(10deg); }
+.help-btn-modern:hover span { color: #000; }
+
+.back-btn:hover { background: var(--gold); border-color: var(--gold); }
+.back-btn:hover .btn-icon { background: #000; }
+
+/* Content Wrap */
+.help-content-wrap { padding-top: 180px; }
+
+/* Sections */
+.help-sections { max-width: 900px; margin: 0 auto; }
+.help-section { padding: 40px 0; animation: sectionFade 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes sectionFade {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+.help-sec-header { margin-bottom: 60px; }
+.help-sec-title {
+    font-family: var(--font-stack); font-size: clamp(32px, 6vw, 56px); font-weight: 800;
+    color: #fff; margin-top: 10px; letter-spacing: -0.01em;
+}
+
+/* History Styles */
+.history-quote {
+    font-family: var(--font-stack); font-size: 32px; font-style: italic;
+    color: var(--gold); border-left: 2px solid var(--gold); padding-left: 40px;
+    margin-bottom: 60px; line-height: 1.4; opacity: 0.9;
+}
+.history-text-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    font-size: 18px; color: rgba(255,255,255,0.6); line-height: 1.8;
+}
+@media(max-width:768px){ .history-text-grid { grid-template-columns: 1fr; gap: 30px; } }
+
+/* Contact Grid */
+.help-contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+@media(max-width:600px){ .help-contact-grid { grid-template-columns: 1fr; } }
+.help-contact-item {
+    background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05);
+    padding: 50px; border-radius: 4px; transition: all 0.4s;
+}
+.help-contact-item:hover {
+    background: rgba(255,255,255,0.035); border-color: var(--gold);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+.help-contact-item h4 { font-size: 11px; color: var(--gold); letter-spacing: 0.2em; margin-bottom: 24px; }
+.help-contact-item a { font-size: 26px; color: #fff; text-decoration: none; font-weight: 700; transition: color 0.3s; }
+.help-contact-item a:hover { color: var(--gold); }
+.help-contact-item p { font-size: 13px; color: rgba(255,255,255,0.4); margin-top: 12px; }
+</style>
+{% endblock %}

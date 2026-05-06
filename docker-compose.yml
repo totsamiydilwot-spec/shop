@@ -1,0 +1,36 @@
+
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: meridian_db
+      POSTGRES_USER: meridian_user
+      POSTGRES_PASSWORD: meridian_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    command: /app/entrypoint.sh
+    restart: unless-stopped
+    volumes:
+      - .:/app
+      - ./media:/app/media
+      - static_volume:/app/staticfiles
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgres://meridian_user:meridian_password@db:5432/meridian_db
+      - DEBUG=True
+      - SECRET_KEY=meridian-secret-key-change-in-production
+      - ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
+      - CSRF_TRUSTED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
+  static_volume:

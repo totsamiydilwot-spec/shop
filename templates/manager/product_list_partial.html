@@ -1,0 +1,63 @@
+{% load custom_filters %}
+{% for product in products %}
+<tr style="transition: background 0.15s; border-bottom: 1px solid rgba(255,255,255,0.05);">
+    <td>
+        <div style="display: flex; align-items: center; gap: 14px;">
+            <a href="{% url 'manager_product_edit' product.id %}" style="display: flex; width: 48px; height: 48px; border-radius: 12px; background: var(--input-bg); border: 1px solid var(--border); overflow: hidden; flex-shrink: 0; align-items: center; justify-content: center; font-size: 16px; color: var(--muted);">
+                {% if product.images.first %}
+                    <img src="{{ product.images.first.image_url.url }}" style="width:100%; height:100%; object-fit:cover;">
+                {% else %}
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                {% endif %}
+            </a>
+            <div>
+                <a href="{% url 'manager_product_edit' product.id %}" style="font-weight: 700; font-size: 14px; color: var(--text); text-decoration: none; font-family: var(--font-display);">{{ product.product_name }}</a>
+                <div style="font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.02em;">{{ product.slug }}</div>
+            </div>
+        </div>
+    </td>
+    <td style="color: var(--text); font-weight: 500; opacity: 0.75;">
+        {{ product.category.category_name|default:"—" }} / {{ product.brand.brand_name|default:"—" }}
+    </td>
+    <td>
+        <div style="font-weight: 700; color: var(--text); font-size: 14px;">{{ product.base_price|floatformat:0|intspace }} <small style="font-weight: 500; opacity: 0.6;">$</small></div>
+    </td>
+    <td>
+        {% if product.sale_price %}
+            <span class="mgr-badge" style="background: rgba(255,149,0,0.12); color: #f59e0b;">
+                −{{ product.discount_percentage }}%
+            </span>
+            <div style="font-size: 11px; color: var(--muted); margin-top: 4px;">{{ product.sale_price|floatformat:0|intspace }} $</div>
+        {% else %}
+            <span style="color: var(--muted); font-size: 13px;">—</span>
+        {% endif %}
+    </td>
+    <td style="text-align: center;">
+        {% if product.product_status == 'active' %}
+            <span id="pill-{{ product.id }}" class="mgr-badge" style="background: rgba(52,199,89,0.12); color: #32d74b; min-width: 70px;">Faol</span>
+        {% elif product.product_status == 'out_of_stock' %}
+            <span id="pill-{{ product.id }}" class="mgr-badge" style="background: rgba(255,59,48,0.12); color: #ff453a; min-width: 70px;">Tugagan</span>
+        {% elif product.product_status == 'draft' %}
+            <span id="pill-{{ product.id }}" class="mgr-badge" style="background: rgba(255,255,255,0.07); color: var(--muted); min-width: 70px;">Qoralama</span>
+        {% else %}
+            <span id="pill-{{ product.id }}" class="mgr-badge" style="background: rgba(255,255,255,0.05); color: var(--muted); min-width: 70px;">Nofaol</span>
+        {% endif %}
+    </td>
+    <td style="text-align: right;">
+        <button type="button" class="mgr-btn mgr-product-toggle-btn"
+                data-url="{% url 'manager_product_toggle' product.id %}"
+                data-product-id="{{ product.id }}"
+                id="btn-{{ product.id }}"
+                style="padding: 6px 12px; font-size: 11px; font-weight: 700; background: {% if product.product_status == 'active' %}rgba(255,59,48,0.1){% else %}rgba(52,199,89,0.1){% endif %}; color: {% if product.product_status == 'active' %}#ff453a{% else %}#32d74b{% endif %}; border: none; border-radius: 8px; cursor: pointer;">
+            {% if product.product_status == 'active' %}O'chirish{% else %}Faollashtirish{% endif %}
+        </button>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="7" style="text-align: center; color: var(--muted); padding: 100px 0;">
+        <div style="font-size: 16px; font-weight: 600; color: var(--text);">Hech narsa topilmadi</div>
+        <div style="font-size: 13px; margin-top: 8px; color: var(--muted);">Qidiruv shartlariga mos mahsulot mavjud emas.</div>
+    </td>
+</tr>
+{% endfor %}

@@ -1,0 +1,199 @@
+{% extends 'manager/base_manager.html' %}
+
+{% block title %}{% if is_edit %}{{ category.category_name }}{% else %}Yangi Kategoriya{% endif %} — MERIDIAN Manager{% endblock %}
+{% block nav_categories %}active{% endblock %}
+{% block page_title %}{% if is_edit %}Kategoriyani tahrirlash{% else %}Yangi Kategoriya yaratish{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'manager_category_list' %}" class="mgr-back-link">
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    Ortga qaytish
+</a>
+
+<form method="POST" enctype="multipart/form-data" class="mgr-brand-form">
+    {% csrf_token %}
+    
+    <div class="mgr-form-grid">
+        <!-- Main Info -->
+        <div class="mgr-form-main">
+            <div class="mgr-card mgr-form-card">
+                <div class="mgr-card-header">
+                    <div class="mgr-card-title">Kategoriya Ma'lumotlari</div>
+                </div>
+                <div class="mgr-card-body">
+                    <div class="mgr-form-group">
+                        <label for="id_parent_category">Asosiy Kategoriya (Agar sub-kategoriya bo'lsa)</label>
+                        <select name="parent_category" id="id_parent_category" class="mgr-input">
+                            <option value="">--- Tanlanmagan (Asosiy) ---</option>
+                            {% for pc in form.parent_category.field.queryset %}
+                                <option value="{{ pc.id }}" {% if pc.id|stringformat:"s" == form.parent_category.value|stringformat:"s" %}selected{% endif %}>{{ pc.category_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mgr-form-row">
+                        <div class="mgr-form-group">
+                            <label for="id_category_name">Kategoriya Nomi <span style="color:var(--accent)">*</span></label>
+                            <input type="text" name="category_name" id="id_category_name" class="mgr-input {% if form.category_name.errors %}has-error{% endif %}" value="{{ form.category_name.value|default:'' }}" required placeholder="Masalan: Klassik Soatlar">
+                            {% if form.category_name.errors %}
+                                <div class="mgr-error-msg">{{ form.category_name.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mgr-form-group">
+                            <label for="id_slug">Slug (URL)</label>
+                            <input type="text" name="slug" id="id_slug" class="mgr-input {% if form.slug.errors %}has-error{% endif %}" value="{{ form.slug.value|default:'' }}" placeholder="klassik-soatlar">
+                            {% if form.slug.errors %}
+                                <div class="mgr-error-msg">{{ form.slug.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mgr-form-group">
+                        <label for="id_description">Tavsif (Opsional)</label>
+                        <textarea name="description" id="id_description" class="mgr-input {% if form.description.errors %}has-error{% endif %}" rows="4" placeholder="Kategoriya haqida qisqacha ma'lumot...">{{ form.description.value|default:'' }}</textarea>
+                        {% if form.description.errors %}
+                            <div class="mgr-error-msg">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+                        <input type="checkbox" name="is_active" id="id_is_active" class="mgr-checkbox" {% if form.is_active.value %}checked{% endif %}>
+                        <label for="id_is_active" style="margin:0; cursor:pointer; text-transform:none; font-size:14px; color:var(--text); font-weight:500;">Aktiv (Do'konda ko'rsatish)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / Image -->
+        <div class="mgr-form-side">
+            <div class="mgr-card mgr-form-card">
+                <div class="mgr-card-header">
+                    <div class="mgr-card-title">Kategoriya Rasmi</div>
+                </div>
+                <div class="mgr-card-body">
+                    <div class="mgr-form-group" style="margin:0;">
+                        {% if is_edit and category.image_url %}
+                        <div style="margin-bottom: 20px; width: 100%; aspect-ratio: 1/1; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            <img src="{{ category.image_url.url }}" alt="image" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+                        {% endif %}
+                        
+                        <div class="custom-file-wrap">
+                             <input type="file" name="image_url" id="id_image_url" accept="image/*" class="mgr-file-input">
+                        </div>
+                        <div class="mgr-form-help" style="text-align:center; margin-top: 12px; font-weight: 600; color: var(--accent);">Kvadrat (1:1) tavsiya etiladi.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mgr-card mgr-form-card" style="background: transparent; border: none; box-shadow: none;">
+                <div class="mgr-card-body" style="padding: 0;">
+                    <button type="submit" class="mgr-btn mgr-btn-primary" style="width: 100%; padding: 18px;">
+                        {% if is_edit %}Saqlash{% else %}Yaratish{% endif %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+/* Reuse styles from brand form for consistency */
+.mgr-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    margin-bottom: 60px;
+}
+.mgr-form-main, .mgr-form-side {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+.mgr-form-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: none;
+    border: 1px solid var(--border);
+    animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mgr-card-header {
+    padding: 24px 30px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.mgr-card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+.mgr-card-body {
+    padding: 30px;
+}
+.mgr-form-row {
+    display: flex;
+    gap: 20px;
+}
+.mgr-form-row > .mgr-form-group {
+    flex: 1;
+}
+.mgr-form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+.mgr-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s ease;
+    outline: none;
+    font-family: inherit;
+}
+.mgr-input:focus {
+    background: var(--card);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(147, 122, 74, 0.1);
+}
+.mgr-file-input { display: none; }
+.mgr-input.has-error {
+    border-color: #ff3b30 !important;
+    background: rgba(255,59,48,0.02);
+}
+.mgr-error-msg {
+    color: #ff3b30;
+    font-size: 11px;
+    margin-top: 6px;
+    font-weight: 600;
+}
+.mgr-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.mgr-form-help {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% include 'manager/includes/image_cropper.html' %}
+<script>
+(function() {
+    new ImageUploader('id_image_url', 1);
+})();
+</script>
+{% endblock %}

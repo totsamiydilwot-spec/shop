@@ -1,0 +1,85 @@
+{% extends 'manager/base_manager.html' %}
+{% load static %}
+
+{% block title %}Brendlar — MERIDIAN Manager{% endblock %}
+{% block nav_brands %}active{% endblock %}
+{% block page_title %}Brendlar Boshqaruvi{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'manager_brand_add' %}" class="mgr-btn mgr-btn-primary">
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Yangi Brend
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="mgr-tabs">
+    <a href="{% url 'manager_storefront' %}" class="mgr-tab">Sozlamalar</a>
+    <a href="{% url 'manager_category_list' %}" class="mgr-tab">Kategoriyalar</a>
+    <a href="{% url 'manager_brand_list' %}" class="mgr-tab active">Brendlar</a>
+</div>
+
+<div class="mgr-card">
+    <table class="mgr-table">
+        <thead>
+            <tr>
+                <th>Brend Nomi</th>
+                <th>Veb-sayt</th>
+                <th style="text-align: center;">Holat</th>
+                <th style="text-align: right;">Amallar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for brand in brands %}
+            <tr>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        {% if brand.logo_url %}
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--card); overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 6px;">
+                            <img src="{{ brand.logo_url.url }}" alt="logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        </div>
+                        {% else %}
+                        <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 700; font-family: var(--font-display); font-size: 20px;">
+                            {{ brand.brand_name|first|upper }}
+                        </div>
+                        {% endif %}
+                        
+                        <div>
+                            <div style="font-size: 15px; font-weight: 700; color: var(--text);">{{ brand.brand_name }}</div>
+                            <div style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;">{{ brand.products.count }} ta mahsulot</div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    {% if brand.website_url %}
+                        <a href="{{ brand.website_url }}" target="_blank" style="color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 500;">Saytga o'tish →</a>
+                    {% else %}
+                        <span style="color: var(--muted); font-size: 13px;">—</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: center;">
+                    {% if brand.is_active %}
+                        <span class="mgr-status-pill status-active">Faol</span>
+                    {% else %}
+                        <span class="mgr-status-pill status-draft">Yashirilgan</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right;">
+                    <a href="{% url 'manager_brand_edit' brand.id %}" class="mgr-btn-icon" title="Tahrirlash">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align: center; padding: 100px 20px;">
+                    <div style="font-family: var(--font-display); font-size: 24px; color: var(--muted); margin-bottom: 8px;">Brendlar mavjud emas</div>
+                    <p style="color: var(--muted); margin-bottom: 24px;">Hali hech qanday brend qo'shilmagan.</p>
+                    <a href="{% url 'manager_brand_add' %}" class="mgr-btn mgr-btn-primary">Yangi Brend qo'shish</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,1016 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Profil — MERIDIAN{% endblock %}
+
+{% block content %}
+<div class="meridian-profile-page">
+
+    <!-- Profile Hero -->
+    <div class="profile-hero">
+        <div class="profile-hero-left">
+            <div class="profile-avatar-large">
+                {% if user.profile_image_url %}
+                    <img src="{{ user.profile_image_url.url }}" alt="{{ user.username }}">
+                {% else %}
+                    {{ user.first_name|first|default:user.username|first|upper }}{% if user.last_name %}{{ user.last_name|first|upper }}{% endif %}
+                {% endif %}
+            </div>
+            <div class="profile-hero-info">
+                <h1 id="display-name">
+                    {% if user.first_name %}{{ user.first_name }} {{ user.last_name }}
+                    {% else %}{{ user.username }}{% endif %}
+                </h1>
+                <p>{{ user.email }}</p>
+                <div class="profile-meta-tags">
+                    <span class="profile-tag">
+                        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        {% if user.user_type == 'admin' %}Admin
+                        {% elif user.user_type == 'seller' %}Sotuvchi
+                        {% else %}Mijoz{% endif %}
+                    </span>
+                    <span class="profile-tag">
+                        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        {{ user.date_joined|date:"d.m.Y" }}dan beri
+                    </span>
+                    {% if user.phone %}
+                    <span class="profile-tag" id="display-phone">
+                        <svg viewBox="0 0 24 24" width="13" height="13" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.18 6.18l1.09-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        {{ user.phone }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="profile-hero-right">
+            <button type="button" class="btn-profile-edit" onclick="openEditProfile()">
+                <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Profilni tahrirlash
+            </button>
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="profile-logout-btn">
+                    Chiqish
+                    <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="profile-stats-row">
+        <div class="profile-stat-card stat-gradient-1">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            </div>
+            <div class="stat-card-label">Jami buyurtma</div>
+            <div class="stat-card-value">{{ orders|length }} <span>ta</span></div>
+        </div>
+        <div class="profile-stat-card stat-gradient-2">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            </div>
+            <div class="stat-card-label">Bonus ball</div>
+            <div class="stat-card-value">{{ user.loyalty_points }} <span>ball</span></div>
+        </div>
+        <div class="profile-stat-card stat-gradient-3">
+            <div class="stat-icon">
+                <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none"><rect x="2" y="5" width="20" height="14" rx="2" ry="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+            </div>
+            <div class="stat-card-label">Umumiy xarid</div>
+            <div class="stat-card-value" style="font-size:20px;">${{ total_spent|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+
+    <!-- One-time Welcome Banner (shown only right after login) -->
+    {% if show_welcome %}
+    <div class="welcome-banner" id="welcomeBanner">
+        <div class="welcome-banner-inner">
+            <div class="welcome-icon">✦</div>
+            <div class="welcome-text">
+                <strong>Sizni qaytib ko'rganimizdan hursandmiz, {{ user.first_name|default:user.username }}!</strong>
+                <span>Premium kolleksiyalarimiz sizni kutmoqda.</span>
+            </div>
+            <button onclick="document.getElementById('welcomeBanner').style.display='none'" class="welcome-close">×</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Two column layout -->
+    <div class="profile-grid">
+
+        <!-- Recent Orders -->
+        <div class="profile-section-card glass-panel">
+            <div class="section-card-header">
+                <h2>So'nggi buyurtmalar</h2>
+                <a href="{% url 'order_list' %}" class="section-card-link">Barchasi →</a>
+            </div>
+
+            {% if orders %}
+                <div class="profile-orders-list">
+                    {% for order in orders|slice:":5" %}
+                    <a href="{% url 'order_detail' order.id %}" class="profile-order-row">
+                        <div class="po-thumb">
+                            {% if order.items.first.product and order.items.first.product.images.first %}
+                                <img src="{{ order.items.first.product.images.first.image_url.url }}" alt="Item">
+                            {% else %}
+                                ✦
+                            {% endif %}
+                        </div>
+                        <div class="profile-order-row-mid">
+                            <span class="profile-order-num">#{{ order.order_number }}</span>
+                            <span class="profile-order-date">{{ order.created_at|date:"d M Y" }}</span>
+                        </div>
+                        <div class="profile-order-row-right">
+                            <span class="order-status-pill order-status-{{ order.order_status }}">{{ order.get_order_status_display }}</span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="profile-empty">
+                    <p>Hali buyurtma berilmagan.</p>
+                    <a href="{% url 'product_list' %}" class="btn-sm">Xaridni boshlash</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Addresses -->
+        <div class="profile-section-card glass-panel">
+            <div class="section-card-header">
+                <h2>Manzillar</h2>
+                <button type="button" class="section-card-link" onclick="openAddressModal()">+ Qo'shish</button>
+            </div>
+
+            <div class="profile-addresses-list" id="addresses-list">
+            {% if addresses %}
+                {% for addr in addresses %}
+                <div class="profile-address-item" id="addr-{{ addr.id }}">
+                    <div class="address-icon-col">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                    <div class="address-info-col">
+                        <div class="address-name-row">
+                            <strong>{{ addr.full_name }}</strong>
+                            {% if addr.is_default %}
+                                <span class="default-badge" id="default-badge-{{ addr.id }}">Asosiy</span>
+                            {% else %}
+                                <span class="default-badge" id="default-badge-{{ addr.id }}" style="display:none;">Asosiy</span>
+                            {% endif %}
+                        </div>
+                        <p>{{ addr.street_address }}<br>{{ addr.city }}{% if addr.region %}, {{ addr.region }}{% endif %}</p>
+                        {% if addr.phone %}<p class="addr-phone">{{ addr.phone }}</p>{% endif %}
+                    </div>
+                    <div class="address-actions">
+                        <button type="button" class="addr-action-btn addr-default-btn"
+                                onclick="setDefaultAddress({{ addr.id }})"
+                                title="Asosiy qilish"
+                                style="{% if addr.is_default %}display:none;{% endif %}">
+                            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        </button>
+                        <button type="button" class="addr-action-btn addr-delete-btn"
+                                onclick="deleteAddress({{ addr.id }})"
+                                title="O'chirish">
+                            <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none" pointer-events="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="profile-empty" id="no-address-msg">
+                    <p>Manzil qo'shilmagan.</p>
+                </div>
+            {% endif %}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Featured Products Section (outside .meridian-profile-page for full width) -->
+<div class="profile-featured-section">
+    <div class="profile-featured-header">
+        <span class="pf-label">MERIDIAN TANLOVI</span>
+        <h2 class="pf-title">Siz Uchun Mahsulotlar</h2>
+        <a href="{% url 'product_list' %}" class="pf-link">Barchasi →</a>
+    </div>
+    <div class="pf-products-grid">
+        {% for product in featured_products|slice:":4" %}
+        <a href="{% url 'product_detail' product.slug %}" class="pf-product-card pf-reveal" style="animation-delay: {{ forloop.counter0 }}00ms">
+            <div class="pf-product-img">
+                {% if product.images.first %}
+                    <img src="{{ product.images.first.image_url.url }}" alt="{{ product.product_name }}">
+                {% else %}
+                    <div class="pf-product-placeholder">✦</div>
+                {% endif %}
+                <div class="pf-product-badge">Tavsiya</div>
+            </div>
+            <div class="pf-product-info">
+                <span class="pf-brand">{{ product.brand.brand_name|default:"MERIDIAN" }}</span>
+                <h3 class="pf-name">{{ product.product_name }}</h3>
+                <span class="pf-price">${{ product.price|floatformat:0 }}</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="pf-product-card pf-reveal" style="animation-delay: 100ms">
+            <div class="pf-product-img"><img src="https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80" alt="Boutique Item"></div>
+            <div class="pf-product-info"><span class="pf-brand">ROLEX</span><h3 class="pf-name">Daytona Cosmograph</h3><span class="pf-price">Katalogda ko'rish</span></div>
+        </div>
+        <div class="pf-product-card pf-reveal" style="animation-delay: 200ms">
+            <div class="pf-product-img"><img src="https://images.unsplash.com/photo-1614164185128-e4ec99c436d7?auto=format&fit=crop&w=600&q=80" alt="Boutique Item"></div>
+            <div class="pf-product-info"><span class="pf-brand">PATEK PHILIPPE</span><h3 class="pf-name">Nautilus 5711</h3><span class="pf-price">Katalogda ko'rish</span></div>
+        </div>
+        <div class="pf-product-card pf-reveal" style="animation-delay: 300ms">
+            <div class="pf-product-img"><img src="https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=600&q=80" alt="Boutique Item"></div>
+            <div class="pf-product-info"><span class="pf-brand">AUDEMARS PIGUET</span><h3 class="pf-name">Royal Oak</h3><span class="pf-price">Katalogda ko'rish</span></div>
+        </div>
+        <div class="pf-product-card pf-reveal" style="animation-delay: 400ms">
+            <div class="pf-product-img"><img src="https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=600&q=80" alt="Boutique Item"></div>
+            <div class="pf-product-info"><span class="pf-brand">OMEGA</span><h3 class="pf-name">Speedmaster</h3><span class="pf-price">Katalogda ko'rish</span></div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div id="editProfileModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content glass-panel" style="max-width:420px;">
+        <div class="modal-header">
+            <h3>Profilni tahrirlash</h3>
+            <button type="button" onclick="closeModal('editProfileModal')" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="editProfileForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_profile">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Ism</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}" placeholder="Ism">
+                    </div>
+                    <div class="form-group">
+                        <label>Familiya</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}" placeholder="Familiya">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Telefon raqam</label>
+                    <div class="phone-input-wrap">
+                        <span class="phone-prefix">+998</span>
+                        <input type="text" id="phone_edit" name="phone" value="{{ user.phone|default:'' }}" placeholder="91 102 14 15" class="phone-suffix-input" maxlength="9" minlength="9" inputmode="numeric" autocomplete="tel">
+                    </div>
+                    <small style="font-size:11px; color:#86868b; margin-top:4px; display:block;">Masalan: 91 102 14 15 (9 ta raqam)</small>
+                </div>
+                <button type="submit" class="btn" style="width:100%; justify-content:center; margin-top:8px;" id="editProfileBtn">
+                    Saqlash
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ ADD ADDRESS MODAL ══════════════ -->
+<div id="addressModal" class="modal-overlay" style="display:none;">
+    <div class="modal-content glass-panel" style="max-width:480px; max-height:90vh; overflow-y:auto; margin:auto;">
+        <div class="modal-header">
+            <h3>Yangi manzil qo'shish</h3>
+            <button type="button" onclick="closeModal('addressModal')" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="addAddressForm" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_address">
+                <div class="form-group">
+                    <label>To'liq ism</label>
+                    <input type="text" name="full_name" required placeholder="Masalan: Firdavs Umarov">
+                </div>
+                <div class="form-group">
+                    <label>Telefon raqam</label>
+                    <div class="phone-input-wrap">
+                        <span class="phone-prefix">+998</span>
+                        <input type="text" id="phone_addr" name="phone" required placeholder="91 102 14 15" class="phone-suffix-input" maxlength="9" minlength="9" inputmode="numeric" autocomplete="tel">
+                    </div>
+                    <small style="font-size:11px; color:#86868b; margin-top:4px; display:block;">Masalan: 91 102 14 15 (9 ta raqam)</small>
+                </div>
+
+                <!-- Geolocation Button -->
+                <button type="button" id="geoBtn" onclick="detectLocation()" style="
+                    display:flex; align-items:center; justify-content:center; gap:10px; width:100%;
+                    background:#f0f7ff; color:#0071e3;
+                    border:1.5px solid rgba(0,113,227,0.25); border-radius:14px; padding:13px 16px;
+                    font-size:14px; font-weight:600; cursor:pointer;
+                    transition:all 0.2s; margin-bottom:16px;
+                " onmouseover="this.style.background='#e1f0ff'; this.style.borderColor='#0071e3'" onmouseout="this.style.background='#f0f7ff'; this.style.borderColor='rgba(0,113,227,0.25)'">
+                    <div style="width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,#0071e3,#5bc0ff); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="white" stroke-width="2" fill="none">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                            <line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/>
+                            <line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/>
+                        </svg>
+                    </div>
+                    <span id="geoBtnText">Joylashuvimni avtomatik aniqlash</span>
+                </button>
+
+                <!-- Leaflet Map -->
+                <div id="addr-map" style="height:200px; border-radius:14px; overflow:hidden; margin-bottom:14px; display:none; border:1.5px solid rgba(0,0,0,0.1);"></div>
+                <input type="hidden" id="addr_lat" name="latitude">
+                <input type="hidden" id="addr_lng" name="longitude">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Shahar</label>
+                        <input type="text" id="addr_city" name="city" required placeholder="Toshkent">
+                    </div>
+                    <div class="form-group">
+                        <label>Viloyat</label>
+                        <input type="text" id="addr_region" name="region" placeholder="Toshkent sh.">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Uy manzili</label>
+                    <textarea id="addr_street" name="street_address" rows="2" required placeholder="Ko'cha, uy raqami, mo'ljal..."></textarea>
+                </div>
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_default" value="1">
+                    Asosiy manzil sifatida belgilash
+                </label>
+                <button type="submit" class="btn" style="width:100%; justify-content:center; margin-top:14px;" id="addAddrBtn">
+                    Manzilni saqlash
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.meridian-profile-page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+}
+
+/* Glass Panels */
+.glass-panel {
+    background: rgba(255,255,255,0.03);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+}
+
+/* Welcome Banner */
+.welcome-banner {
+    background: linear-gradient(135deg, #937a4a 0%, #c9a84c 100%);
+    border-radius: 16px; margin-bottom: 32px;
+    animation: wbSlideIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    overflow: hidden;
+}
+@keyframes wbSlideIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.welcome-banner-inner {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 24px;
+}
+.welcome-icon {
+    font-size: 28px; color: rgba(255,255,255,0.8);
+    animation: wbStar 3s ease-in-out infinite;
+}
+@keyframes wbStar {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(1.2) rotate(15deg); }
+}
+.welcome-text { flex: 1; }
+.welcome-text strong {
+    display: block; color: #fff; font-size: 16px; font-weight: 600; margin-bottom: 4px;
+}
+.welcome-text span { color: rgba(255,255,255,0.8); font-size: 13px; }
+.welcome-close {
+    background: rgba(255,255,255,0.2); border: none; color: #fff;
+    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+    font-size: 18px; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s ease;
+}
+.welcome-close:hover { background: rgba(255,255,255,0.35); }
+
+/* Featured Products in Profile */
+.profile-featured-section {
+    background: #0a0a0a; padding: 80px 0;
+    margin-top: 60px;
+}
+.profile-featured-header {
+    max-width: 960px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: baseline; gap: 20px; margin-bottom: 48px;
+    flex-wrap: wrap;
+}
+.pf-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.25em;
+    text-transform: uppercase; color: var(--brand-blue);
+}
+.pf-title {
+    font-family: var(--font-display, 'Cormorant Garamond', serif);
+    font-size: clamp(28px, 3.5vw, 42px); font-weight: 400;
+    color: #fff; margin: 0; flex: 1;
+}
+.pf-link {
+    font-size: 13px; font-weight: 600; color: #937a4a;
+    text-decoration: none; letter-spacing: 0.05em;
+    transition: opacity 0.2s ease;
+}
+.pf-link:hover { opacity: 0.7; }
+
+.pf-products-grid {
+    max-width: 960px; margin: 0 auto; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+}
+@media(max-width: 900px) { .pf-products-grid { grid-template-columns: repeat(2, 1fr); } }
+@media(max-width: 560px) { .pf-products-grid { grid-template-columns: 1fr; } }
+
+.pf-product-card {
+    display: block; text-decoration: none;
+    opacity: 0; transform: translateY(30px);
+    animation: pfReveal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    transition: transform 0.3s ease;
+}
+.pf-product-card:hover { transform: translateY(-6px); }
+@keyframes pfReveal {
+    to { opacity: 1; transform: translateY(0); }
+}
+.pf-product-img {
+    position: relative; background: rgba(255,255,255,0.02);
+    aspect-ratio: 3/4; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.05);
+    margin-bottom: 16px;
+    transition: border-color 0.3s ease;
+}
+.pf-product-card:hover .pf-product-img { border-color: var(--brand-blue); }
+.pf-product-img img {
+    width: 80%; height: 80%; object-fit: contain;
+    transition: transform 0.6s ease;
+}
+.pf-product-card:hover .pf-product-img img { transform: scale(1.06); }
+.pf-product-placeholder { font-size: 24px; color: #ccc; }
+.pf-product-skeleton { background: #f0ede8; }
+.pf-product-badge {
+    position: absolute; top: 12px; right: 12px;
+    background: #937a4a; color: #fff;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 10px;
+    border-radius: 2px;
+}
+.pf-product-info { text-align: center; }
+.pf-brand {
+    display: block; font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #86868b; margin-bottom: 6px;
+}
+.pf-name {
+    font-family: var(--font-display, 'Cormorant Garamond', serif);
+    font-size: 18px; font-weight: 400; color: #fff;
+    margin: 0 0 8px; line-height: 1.3;
+}
+.pf-price {
+    font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+/* Attention Grabbing Effects */
+.pf-product-img::after {
+    content: 'KO\'RISH';
+    position: absolute; inset: 0;
+    background: rgba(147, 122, 74, 0.85);
+    color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.4s ease;
+    backdrop-filter: blur(4px);
+}
+.pf-product-card:hover .pf-product-img::after { opacity: 1; }
+
+.pf-product-skeleton {
+    background: linear-gradient(90deg, #f0ede8 25%, #e8e4dc 50%, #f0ede8 75%);
+    background-size: 200% 100%;
+    animation: pfShimmer 2s infinite linear;
+}
+@keyframes pfShimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+
+.pf-reveal {
+    animation: pfRevealUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes pfRevealUp {
+    from { opacity: 0; transform: translateY(40px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+.profile-hero {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 48px; flex-wrap: wrap; gap: 20px;
+}
+.profile-hero-left  { display: flex; align-items: center; gap: 28px; }
+.profile-hero-right { display: flex; align-items: center; gap: 12px; }
+
+.profile-avatar-large {
+    width: 100px; height: 100px; border-radius: 50%;
+    background: linear-gradient(135deg, #1d1d1f, #434345);
+    color: white; font-size: 32px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0,0,0,.15);
+    letter-spacing: -1px;
+}
+.profile-avatar-large img { width:100%; height:100%; object-fit:cover; }
+
+.profile-hero-info h1 {
+    font-size: 34px; font-weight: 600; letter-spacing: -0.02em;
+    margin-bottom: 4px; color: #fff;
+}
+.profile-hero-info > p { color: rgba(255,255,255,0.4); font-size: 15px; margin-bottom: 12px; }
+
+.profile-meta-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; padding: 5px 12px;
+    background: #f5f5f7; border-radius: 999px; color: #1d1d1f;
+}
+
+.btn-profile-edit {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 600; padding: 9px 16px;
+    background: #f5f5f7; border: none; border-radius: 12px;
+    cursor: pointer; color: #1d1d1f; transition: all .2s;
+}
+.btn-profile-edit:hover { background: #e8e8ed; }
+
+.profile-logout-btn {
+    background: rgba(239,68,68,.08); color: #ef4444;
+    border-radius: 12px; font-size: 13px; font-weight: 600; padding: 9px 14px;
+    border: none; cursor: pointer; display: flex; gap: 6px; align-items: center;
+    transition: all .2s;
+}
+.profile-logout-btn:hover { background: rgba(239,68,68,.14); }
+
+/* Stats Row */
+.profile-stats-row {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 40px;
+}
+@media (max-width:768px) { .profile-stats-row { grid-template-columns: 1fr; } }
+.profile-stat-card {
+    border-radius: 24px; padding: 24px; color: white;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: transform .3s cubic-bezier(.16,1,.3,1);
+    box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+.profile-stat-card:hover { transform: translateY(-3px); }
+.stat-gradient-1 { background: linear-gradient(135deg, #007aff, #5bc0ff); }
+.stat-gradient-2 { background: linear-gradient(135deg, #ff9500, #ffcc00); }
+.stat-gradient-3 { background: linear-gradient(135deg, #34c759, #8eea9b); }
+.stat-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+}
+.stat-card-value { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.stat-card-value span { font-size: 16px; font-weight: 500; opacity: .8; }
+.stat-card-label { font-size: 13px; font-weight: 600; opacity: .85; }
+
+/* Grid */
+.profile-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+@media (max-width:800px) { .profile-grid { grid-template-columns: 1fr; } }
+
+.profile-section-card { border-radius: 24px; overflow: hidden; }
+.section-card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 22px 24px; border-bottom: 1px solid rgba(0,0,0,.06);
+}
+.section-card-header h2 { font-size: 18px; font-weight: 600; margin: 0; color: #fff; }
+.section-card-link {
+    font-size: 14px; font-weight: 600; color: var(--brand-blue); cursor: pointer;
+    background: none; border: none; text-decoration: none; padding: 0; outline: none;
+}
+.section-card-link:hover { text-decoration: underline; opacity: 0.8; }
+
+/* Orders List */
+.profile-order-row {
+    display: flex; align-items: center; gap: 16px; padding: 14px 24px;
+    border-bottom: 1px solid rgba(0,0,0,.04); text-decoration: none; transition: background .2s;
+}
+.profile-order-row:hover { background: rgba(0,0,0,.018); }
+.profile-order-row:last-child { border-bottom: none; }
+.po-thumb {
+    width: 44px; height: 44px; border-radius: 10px; background: #f5f5f7;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; color: rgba(0,0,0,.1); font-size: 18px; flex-shrink: 0;
+}
+.po-thumb img { width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; }
+.profile-order-row-mid { flex:1; display:flex; flex-direction:column; gap:3px; }
+.profile-order-num  { font-size:14px; font-weight:600; color:#1d1d1f; }
+.profile-order-date { font-size:12px; color:#86868b; }
+.profile-order-row-right { display:flex; align-items:center; }
+
+/* Status pills */
+.order-status-pill { font-size:10px; font-weight:700; padding:4px 10px; border-radius:8px; text-transform:uppercase; letter-spacing:.04em; }
+.order-status-pending    { background:#fff7ed; color:#c2410c; }
+.order-status-confirmed  { background:#f0fdf4; color:#15803d; }
+.order-status-processing { background:#eff6ff; color:#1d4ed8; }
+.order-status-shipped    { background:#f5f3ff; color:#7c3aed; }
+.order-status-delivered  { background:#f0fdf4; color:#15803d; }
+.order-status-cancelled  { background:#fef2f2; color:#dc2626; }
+.order-status-refunded   { background:#fafafa; color:#6b7280; }
+
+/* Addresses */
+.profile-address-item {
+    display: flex; gap: 14px; padding: 18px 24px; align-items: center;
+    border-bottom: 1px solid rgba(0,0,0,.04);
+}
+.profile-address-item:last-child { border-bottom: none; }
+.address-icon-col {
+    width: 40px; height: 40px; border-radius: 12px; background: #f5f5f7;
+    display: flex; align-items: center; justify-content: center; color: #1d1d1f; flex-shrink: 0;
+}
+.address-info-col { flex: 1; min-width: 0; }
+.address-name-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap; }
+.address-name-row strong { font-size:14px; font-weight:600; color:#1d1d1f; }
+.default-badge { font-size:10px; font-weight:700; background:#e1f0ff; color:#0071e3; padding:3px 8px; border-radius:6px; }
+.address-info-col p { font-size:13px; color:#6e6e73; line-height:1.5; margin:0 0 4px; }
+.addr-phone { font-family:monospace; font-size:12px !important; color:#1d1d1f !important; font-weight:500; }
+.address-actions { display:flex; gap:6px; flex-shrink:0; }
+.addr-action-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; transition: all .2s;
+    background: rgba(0,0,0,.04); color: #6e6e73;
+}
+.addr-action-btn:hover { background: rgba(0,0,0,.08); color: #1d1d1f; }
+.addr-delete-btn:hover { background: rgba(255,59,48,.1); color: #ff3b30; }
+.addr-default-btn:hover { background: rgba(255,149,0,.12); color: #ff9500; }
+
+/* Empty */
+.profile-empty { padding: 36px 24px; text-align:center; color:#86868b; font-size:14px; }
+.btn-sm { display:inline-block; margin-top:12px; font-size:13px; font-weight:600; color:#1d1d1f; background:#f5f5f7; padding:9px 18px; border-radius:99px; text-decoration:none; }
+
+/* Modal */
+.modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,.45);
+    backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+    z-index:55000; display:flex; align-items:center; justify-content:center; padding:20px;
+}
+.modal-content { background:white; border-radius:24px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.15); }
+.modal-header {
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px 24px; border-bottom:1px solid rgba(0,0,0,.06);
+}
+.modal-header h3 { font-size:18px; font-weight:600; margin:0; }
+.modal-close {
+    background:#f5f5f7; border:none; font-size:22px; width:34px; height:34px; border-radius:17px;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; color:#86868b; flex-shrink:0;
+}
+.modal-close:hover { background:#e8e8ed; color:#1d1d1f; }
+.modal-body { padding:22px 24px 24px; }
+.form-group { margin-bottom:18px; }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.form-group label { display:block; font-size:12px; font-weight:700; color:#1d1d1f; margin-bottom:7px; text-transform:uppercase; letter-spacing:.02em; }
+.form-group input, .form-group textarea {
+    width:100%; padding:13px 15px; font-size:14px; background:#f5f5f7; border:1.5px solid transparent;
+    border-radius:12px; box-sizing:border-box; outline:none; transition:all .2s; font-family:inherit; resize:vertical;
+}
+.form-group input:focus, .form-group textarea:focus { border-color:#0071e3; background:white; box-shadow:0 0 0 4px rgba(0,113,227,.1); }
+.checkbox-label { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:500; color:#3d3d3f; cursor:pointer; margin-top:-4px; }
+.checkbox-label input { width:auto; margin:0; accent-color:#0071e3; }
+
+/* Loading spinner in button */
+.btn-loading { opacity:.7; pointer-events:none; }
+
+/* Phone input prefix */
+.phone-input-wrap {
+    display:flex; align-items:center;
+    background:#f5f5f7; border:1.5px solid transparent;
+    border-radius:12px; overflow:hidden;
+    transition: all .2s;
+}
+.phone-input-wrap:focus-within { border-color:#0071e3; background:white; box-shadow:0 0 0 4px rgba(0,113,227,.1); }
+.phone-prefix {
+    padding:13px 10px 13px 15px;
+    font-size:14px; font-weight:600; color:#1d1d1f;
+    background:transparent; flex-shrink:0; user-select:none;
+}
+.phone-suffix-input {
+    flex:1; padding:13px 15px 13px 4px;
+    font-size:14px; background:transparent;
+    border:none !important; border-radius:0 !important;
+    box-shadow:none !important; outline:none;
+    width:100%;
+}
+</style>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+<script>
+const CSRF = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const PROFILE_URL = '{% url "profile" %}';
+
+/* ── Modal helpers ──────────────────────────────── */
+function openEditProfile() { document.getElementById('editProfileModal').style.display = 'flex'; }
+let addrMap = null;
+function openAddressModal() {
+    document.getElementById('addAddressForm').reset();
+    document.getElementById('addressModal').style.display = 'flex';
+    // Reset map container
+    document.getElementById('addr-map').style.display = 'none';
+    if (addrMap) { addrMap.remove(); addrMap = null; }
+}
+
+function detectLocation() {
+    const btn = document.getElementById('geoBtn');
+    const btnText = document.getElementById('geoBtnText');
+    btnText.textContent = 'Aniqlanmoqda...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+    if (!navigator.geolocation) {
+        showToast('Brauzeringiz joylashuvni qo\'llab-quvvatlamaydi', true);
+        btn.disabled = false; btn.style.opacity = '1'; return;
+    }
+    navigator.geolocation.getCurrentPosition(async function(pos) {
+        const lat = pos.coords.latitude, lng = pos.coords.longitude;
+        document.getElementById('addr_lat').value = lat;
+        document.getElementById('addr_lng').value = lng;
+        const mapEl = document.getElementById('addr-map');
+        mapEl.style.display = 'block';
+        // Wait for display:block then init map
+        setTimeout(async function() {
+            if (!addrMap) {
+                addrMap = L.map('addr-map').setView([lat, lng], 15);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '\u00a9 OpenStreetMap'
+                }).addTo(addrMap);
+            } else {
+                addrMap.setView([lat, lng], 15);
+            }
+            const marker = L.marker([lat, lng], {draggable: true}).addTo(addrMap);
+            addrMap.invalidateSize();
+            marker.on('dragend', async function(e) {
+                const p = e.target.getLatLng();
+                document.getElementById('addr_lat').value = p.lat;
+                document.getElementById('addr_lng').value = p.lng;
+                await reverseGeocode(p.lat, p.lng);
+            });
+            await reverseGeocode(lat, lng);
+            btnText.textContent = '\u2713 Joylashuv aniqlandi!';
+            btn.style.background = '#f0fdf4';
+            btn.style.borderColor = '#34c759';
+            btn.style.color = '#15803d';
+            btn.querySelector('div').style.background = 'linear-gradient(135deg,#34c759,#8eea9b)';
+            btn.disabled = false; btn.style.opacity = '1';
+        }, 100);
+    }, function(err) {
+        showToast('Joylashuvga ruxsat berilmadi. Brauzer ruxsatini tekshiring.', true);
+        btnText.textContent = 'Joylashuvimni avtomatik aniqlash';
+        btn.disabled = false; btn.style.opacity = '1';
+    }, {timeout: 10000});
+}
+
+async function reverseGeocode(lat, lng) {
+    try {
+        const r = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json&accept-language=uz`);
+        const d = await r.json();
+        const a = d.address || {};
+        const city = a.city || a.town || a.village || a.county || '';
+        const region = a.state || a.region || '';
+        const road = a.road || '';
+        const house = a.house_number || '';
+        const street = [road, house].filter(Boolean).join(' ');
+        if (city) document.getElementById('addr_city').value = city;
+        if (region) document.getElementById('addr_region').value = region;
+        if (street) document.getElementById('addr_street').value = street;
+    } catch(e) { /* silent */ }
+}
+function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+/* Close modal on backdrop click */
+document.addEventListener('click', function(e) {
+    ['editProfileModal', 'addressModal'].forEach(id => {
+        var m = document.getElementById(id);
+        if (e.target === m) closeModal(id);
+    });
+});
+
+/* ── Edit Profile (AJAX) ────────────────────────── */
+document.getElementById('editProfileForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('editProfileBtn');
+    btn.textContent = 'Saqlanmoqda...';
+    btn.classList.add('btn-loading');
+
+    var fd = new FormData(this);
+    fd.set('action', 'edit_profile');
+    fetch(PROFILE_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': CSRF },
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('display-name').textContent = data.full_name;
+            // Update phone tag
+            var phoneTag = document.getElementById('display-phone');
+            if (data.phone) {
+                if (phoneTag) phoneTag.lastChild.textContent = data.phone;
+            }
+            closeModal('editProfileModal');
+            showToast('Profil yangilandi ✓');
+        } else {
+            showToast("Xatolik yuz berdi", true);
+        }
+    })
+    .catch(() => showToast("Xatolik yuz berdi", true))
+    .finally(() => { btn.textContent = 'Saqlash'; btn.classList.remove('btn-loading'); });
+});
+
+/* ── Add Address (AJAX) ─────────────────────────── */
+document.getElementById('addAddressForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var btn = document.getElementById('addAddrBtn');
+    btn.textContent = 'Qo\'shilmoqda...';
+    btn.classList.add('btn-loading');
+
+    var fd = new FormData(this);
+    fd.set('action', 'add_address');
+    fetch(PROFILE_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': CSRF },
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            var a = data.address;
+            // Remove empty state if present
+            var noMsg = document.getElementById('no-address-msg');
+            if (noMsg) noMsg.remove();
+
+            var html = `
+            <div class="profile-address-item" id="addr-${a.id}">
+                <div class="address-icon-col">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                </div>
+                <div class="address-info-col">
+                    <div class="address-name-row">
+                        <strong>${esc(a.full_name)}</strong>
+                        <span class="default-badge" id="default-badge-${a.id}" ${a.is_default ? '' : 'style="display:none;"'}>Asosiy</span>
+                    </div>
+                    <p>${esc(a.street_address)}<br>${esc(a.city)}${a.region ? ', '+esc(a.region) : ''}</p>
+                    ${a.phone ? `<p class="addr-phone">${esc(a.phone)}</p>` : ''}
+                </div>
+                <div class="address-actions">
+                    <button type="button" class="addr-action-btn addr-default-btn"
+                            onclick="setDefaultAddress(${a.id})" title="Asosiy qilish"
+                            ${a.is_default ? 'style="display:none;"' : ''}>
+                        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    </button>
+                    <button type="button" class="addr-action-btn addr-delete-btn" onclick="deleteAddress(${a.id})" title="O'chirish">
+                        <svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" stroke-width="2.5" fill="none" pointer-events="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    </button>
+                </div>
+            </div>`;
+
+            // If new address is default → clear old default badges/buttons first
+            if (a.is_default) {
+                document.querySelectorAll('[id^="default-badge-"]').forEach(b => b.style.display = 'none');
+                document.querySelectorAll('.addr-default-btn').forEach(b => b.style.display = 'flex');
+            }
+
+            document.getElementById('addresses-list').insertAdjacentHTML('beforeend', html);
+            closeModal('addressModal');
+            showToast('Manzil qo\'shildi ✓');
+        } else {
+            showToast(data.error || "Xatolik yuz berdi", true);
+        }
+    })
+    .catch(() => showToast("Xatolik yuz berdi", true))
+    .finally(() => { btn.textContent = "Manzilni saqlash"; btn.classList.remove('btn-loading'); });
+});
+
+/* ── Delete Address (AJAX) ──────────────────────── */
+function deleteAddress(id) {
+    if (!confirm("Bu manzilni o'chirishni tasdiqlaysizmi?")) return;
+    var fd = new FormData();
+    fd.append('action', 'delete_address');
+    fd.append('address_id', id);
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fetch(PROFILE_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            var el = document.getElementById('addr-' + data.deleted_id);
+            if (el) { el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(), 300); }
+            showToast("Manzil o'chirildi");
+        } else {
+            showToast(data.error || "Xatolik", true);
+        }
+    })
+    .catch(() => showToast("Xatolik", true));
+}
+
+/* ── Set Default Address (AJAX) ─────────────────── */
+function setDefaultAddress(id) {
+    var fd = new FormData();
+    fd.append('action', 'set_default_address');
+    fd.append('address_id', id);
+    fd.append('csrfmiddlewaretoken', CSRF);
+    fetch(PROFILE_URL, {
+        method: 'POST',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            // Hide all default badges and star buttons
+            document.querySelectorAll('[id^="default-badge-"]').forEach(b => b.style.display='none');
+            document.querySelectorAll('.addr-default-btn').forEach(b => b.style.display='flex');
+            // Show correct badge, hide its star button
+            var badge = document.getElementById('default-badge-' + data.default_id);
+            if (badge) badge.style.display='inline-block';
+            var addrEl = document.getElementById('addr-' + data.default_id);
+            if (addrEl) {
+                var starBtn = addrEl.querySelector('.addr-default-btn');
+                if (starBtn) starBtn.style.display='none';
+            }
+            showToast('Asosiy manzil yangilandi ✓');
+        }
+    });
+}
+
+/* ── Toast helper ───────────────────────────────── */
+function showToast(msg, isErr) {
+    var t = document.createElement('div');
+    t.textContent = msg;
+    t.style.cssText = [
+        'position:fixed','bottom:32px','left:50%','transform:translateX(-50%) translateY(20px)',
+        'background:'+(isErr?'rgba(220,38,38,.95)':'rgba(29,29,31,.95)'),
+        'color:white','padding:12px 24px','border-radius:999px',
+        'font-size:14px','font-weight:500','z-index:99999',
+        'opacity:0','transition:all .35s cubic-bezier(.34,1.56,.64,1)',
+        'white-space:nowrap','pointer-events:none'
+    ].join(';');
+    document.body.appendChild(t);
+    requestAnimationFrame(()=>{t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';});
+    setTimeout(()=>{t.style.opacity='0'; setTimeout(()=>t.remove(),400);}, 2600);
+}
+
+function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// +998 phone prefix protection
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.phone-suffix-input').forEach(function(inp) {
+        // Strip existing +998 prefix from stored value on load
+        if (inp.value) {
+            inp.value = inp.value.replace(/^\+?998/, '').replace(/\D/g, '').slice(0, 9);
+        }
+        inp.addEventListener('input', function() {
+            // Only digits, max 9
+            inp.value = inp.value.replace(/\D/g, '').slice(0, 9);
+        });
+        inp.addEventListener('keydown', function(e) {
+            // Allow: backspace, delete, tab, arrows, digits
+            const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'];
+            if (allowed.includes(e.key)) return;
+            if (!/^[0-9]$/.test(e.key)) e.preventDefault();
+        });
+        const form = inp.closest('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const digits = inp.value.replace(/\D/g, '');
+                if (digits.length !== 9) {
+                    e.preventDefault();
+                    inp.style.outline = '2px solid #ff3b30';
+                    inp.closest('.phone-input-wrap').style.borderColor = '#ff3b30';
+                    inp.closest('.phone-input-wrap').style.boxShadow = '0 0 0 4px rgba(255,59,48,0.15)';
+                    inp.focus();
+                    showToast && showToast('Telefon raqam 9 ta raqamdan iborat bo\'lishi kerak', false);
+                    return;
+                }
+                inp.value = '+998' + digits;
+            }, true);
+            // Clear error styling on input
+            inp.addEventListener('input', function() {
+                inp.style.outline = '';
+                const wrap = inp.closest('.phone-input-wrap');
+                if (wrap) { wrap.style.borderColor = ''; wrap.style.boxShadow = ''; }
+            });
+        }
+    });
+});
+</script>
+<style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+{% endblock %}

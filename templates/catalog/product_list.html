@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Kolleksiya &mdash; MERIDIAN{% endblock %}
+
+{% block content %}
+<div class="meridian-store-page">
+    <style>
+        .meridian-store-page {
+            position: relative;
+            min-height: 100vh;
+            background: #0a0a0a;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(147, 122, 74, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(147, 122, 74, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            padding-bottom: 100px;
+            overflow-x: hidden;
+        }
+        .meridian-store-page::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3%3Cfilter id='noiseFilter'%3%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3%3C/filter%3%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3%3C/svg%3");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ACCORDION SIDEBAR STYLES */
+        .store-sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+        .filter-section {
+            margin-bottom: 15px;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .filter-header {
+            padding: 18px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s ease;
+        }
+        .filter-header:hover {
+            background: rgba(255,255,255,0.03);
+        }
+        .filter-header h3 {
+            font-size: 11px;
+            font-weight: 800;
+            color: rgba(255,255,255,0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin: 0;
+        }
+        .filter-header .chevron {
+            width: 16px;
+            height: 16px;
+            color: rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+        .filter-section.active {
+            border-color: rgba(147, 122, 74, 0.3);
+            background: rgba(255,255,255,0.04);
+        }
+        .filter-section.active .filter-header .chevron {
+            transform: rotate(180deg);
+            color: var(--brand-blue);
+        }
+        .filter-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            padding: 0 20px;
+        }
+        .filter-section.active .filter-content {
+            max-height: 500px;
+            padding-bottom: 20px;
+            overflow-y: auto;
+        }
+
+        .filter-list {
+            list-style: none;
+            padding: 0;
+            margin: 10px 0 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .filter-link {
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+        }
+        .filter-link:last-child { border-bottom: none; }
+        .filter-link:hover {
+            color: var(--brand-blue);
+            padding-left: 8px;
+        }
+        .filter-link.active {
+            color: #fff;
+            font-weight: 700;
+        }
+        .filter-link.active::before {
+            content: "";
+            width: 5px;
+            height: 5px;
+            background: var(--brand-blue);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--brand-blue);
+        }
+
+        /* GRID STYLES */
+        .px-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .px-card:hover {
+            transform: translateY(-12px);
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(255,255,255,0.12);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        #ajax-loader-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(10,10,10,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid rgba(147, 122, 74, 0.2);
+            border-top-color: var(--brand-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 1024px) {
+            .store-layout-split { grid-template-columns: 1fr; }
+            .store-sidebar { position: relative; top: 0; margin-bottom: 40px; }
+            .filter-list { flex-direction: row; flex-wrap: wrap; gap: 15px; }
+        }
+    </style>
+
+    <div class="store-header" style="text-align: center; padding: 80px 0 20px; position: relative; z-index: 2;">
+        <span class="pp-eyebrow" style="margin-bottom: 16px; font-size: 13px; letter-spacing: 0.15em; color: var(--brand-blue);">THE COLLECTION</span>
+        <h1 style="font-size: 64px; font-weight: 700; letter-spacing: -0.04em; margin: 0; color: #fff; font-family: var(--font-display);">Meridian Gallery.</h1>
+        <p style="font-size: 18px; color: rgba(255,255,255,0.4); margin-top: 20px; max-width: 600px; margin-left: auto; margin-right: auto;">Tanlangan brendlar, mukammal dizayn.</p>
+    </div>
+
+    <style>
+        .store-layout-split {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            max-width: 1500px;
+            margin: 0 auto;
+            padding: 40px;
+            gap: 60px;
+            position: relative;
+            z-index: 2;
+        }
+    </style>
+
+    <div class="store-layout-split" id="store-ajax-root" data-ajax-zone>
+        <div id="ajax-loader-overlay"><div class="spinner"></div></div>
+
+        <!-- LEFT SIDEBAR ACCORDION -->
+        <aside class="store-sidebar">
+            <!-- Categories -->
+            <div class="filter-section {% if current_category %}active{% endif %}" id="section-categories">
+                <div class="filter-header" onclick="toggleFilter('section-categories')">
+                    <h3>Kategoriyalar</h3>
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="filter-content">
+                    <div class="filter-list">
+                        <a href="?{% if current_brand %}brand={{ current_brand }}&{% endif %}sort={{ current_sort }}" class="filter-link {% if not current_category %}active{% endif %}" onclick="event.stopPropagation()">Barchasi</a>
+                        {% for cat in categories %}
+                        <a href="?category={{ cat.slug }}{% if current_brand %}&brand={{ current_brand }}{% endif %}&sort={{ current_sort }}" class="filter-link {% if current_category == cat.slug %}active{% endif %}" onclick="event.stopPropagation()">
+                            {{ cat.category_name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Brands -->
+            <div class="filter-section {% if current_brand %}active{% endif %}" id="section-brands">
+                <div class="filter-header" onclick="toggleFilter('section-brands')">
+                    <h3>Brendlar</h3>
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="filter-content">
+                    <div class="filter-list">
+                        <a href="?{% if current_category %}category={{ current_category }}&{% endif %}sort={{ current_sort }}" class="filter-link {% if not current_brand %}active{% endif %}" onclick="event.stopPropagation()">Barcha Brendlar</a>
+                        {% for br in brands %}
+                        <a href="?brand={{ br.id }}{% if current_category %}&category={{ current_category }}{% endif %}&sort={{ current_sort }}" class="filter-link {% if current_brand == br.id|stringformat:'s' %}active{% endif %}" onclick="event.stopPropagation()">
+                            {{ br.brand_name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sorting -->
+            <div class="filter-section active" id="section-sort">
+                <div class="filter-header" onclick="toggleFilter('section-sort')">
+                    <h3>Saralash</h3>
+                    <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="filter-content">
+                    <div class="filter-list">
+                        <a href="?sort=-created_at" class="filter-link {% if current_sort == '-created_at' or not current_sort %}active{% endif %}">Yangi</a>
+                        <a href="?sort=-total_sales" class="filter-link {% if current_sort == '-total_sales' %}active{% endif %}">Ommabop</a>
+                        <a href="?sort=base_price" class="filter-link {% if current_sort == 'base_price' %}active{% endif %}">Arzon</a>
+                        <a href="?sort=-base_price" class="filter-link {% if current_sort == '-base_price' %}active{% endif %}">Qimmat</a>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN AREA -->
+        <main class="store-main-area">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; padding-bottom:15px; border-bottom:1px solid rgba(255,255,255,0.05);">
+                <div style="font-size:14px; color:rgba(255,255,255,0.4);">
+                    <strong style="color:#fff;">{{ products|length }}</strong> ta mahsulot topildi
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 30px;">
+                {% for product in products %}
+                <div class="px-card">
+                    <a href="{% url 'product_detail' product.slug %}" style="display:block; text-decoration:none; margin-bottom:15px;">
+                        <div style="height:240px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.01); border-radius:15px; overflow:hidden;">
+                            {% if product.images.first %}
+                            <img src="{{ product.images.first.image_url.url }}" alt="{{ product.product_name }}" style="max-height:200px; max-width:90%; object-fit:contain; transition:transform 0.8s;">
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div style="font-size:11px; font-weight:800; color:var(--brand-blue); text-transform:uppercase; letter-spacing:0.15em; margin-bottom:6px;">{{ product.brand.brand_name }}</div>
+                    <a href="{% url 'product_detail' product.slug %}" style="font-size:17px; font-weight:600; color:#fff; text-decoration:none; display:block; margin-bottom:10px;">{{ product.product_name }}</a>
+                    <div style="font-size:20px; font-weight:700; color:#fff;">${{ product.current_price|floatformat:0|intcomma }}</div>
+                </div>
+                {% empty %}
+                <div style="grid-column:1/-1; text-align:center; padding:100px 0;">
+                    <div style="font-size:40px; margin-bottom:20px;">🕵️‍♂️</div>
+                    <h3 style="color:#fff;">Hech narsa topilmadi</h3>
+                    <p style="color:rgba(255,255,255,0.4);">Boshqa filtrni sinab ko'ring</p>
+                </div>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+(function() {
+    const root = document.getElementById('store-ajax-root');
+    const loader = document.getElementById('ajax-loader-overlay');
+    let fetching = false;
+
+    function loadContent(url) {
+        if (fetching) return;
+        fetching = true;
+        loader.style.display = 'flex';
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(res => res.text())
+            .then(html => {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newRoot = doc.getElementById('store-ajax-root');
+                if (newRoot && root) {
+                    root.innerHTML = newRoot.innerHTML;
+                    history.pushState({ url: url }, '', url);
+                    bindAll();
+                }
+                loader.style.display = 'none';
+                fetching = false;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            })
+            .catch(() => { window.location.href = url; });
+    }
+
+    function bindAll() {
+        const links = document.querySelectorAll('.filter-link');
+        links.forEach(link => {
+            link.onclick = (e) => {
+                e.preventDefault();
+                loadContent(link.href);
+            };
+        });
+    }
+
+    window.toggleFilter = function(id) {
+        const el = document.getElementById(id);
+        const isActive = el.classList.contains('active');
+        
+        // Barcha bo'limlarni yopish
+        document.querySelectorAll('.filter-section').forEach(section => {
+            section.classList.remove('active');
+        });
+
+        // Agar bosilgan bo'lim yopiq bo'lgan bo'lsa, uni ochish
+        if (!isActive) {
+            el.classList.add('active');
+        }
+    };
+
+    bindAll();
+    window.onpopstate = (e) => { if (e.state && e.state.url) loadContent(e.state.url); };
+})();
+</script>
+{% endblock %}

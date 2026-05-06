@@ -1,0 +1,1234 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MERIDIAN{% endblock %} - O'zbekiston</title>
+    <!-- Google Fonts — preconnect for speed, then font link (replaces @import in CSS) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap">
+    <!-- Page loader: hide content until CSS is ready -->
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { 
+            background: #0a0a0a; 
+            color: #fff;
+            margin: 0; padding: 0; 
+            border: none;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+        
+        /* ── TRACK NAVIGATION ── */
+        .track-wrapper { position: relative; width: 100%; }
+        .scroll-track { 
+            display: flex; gap: 24px; overflow-x: auto; 
+            padding: 20px 0 40px; scrollbar-width: none; 
+            scroll-behavior: smooth; -webkit-overflow-scrolling: touch;
+        }
+        .scroll-track::-webkit-scrollbar { display: none; }
+        
+        .track-nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 48px; height: 48px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10; transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            opacity: 0; pointer-events: none;
+        }
+        .track-wrapper:hover .track-nav-btn { opacity: 1; pointer-events: auto; }
+        .track-nav-btn:hover { background: #c9a84c; color: #000; border-color: #c9a84c; transform: translateY(-50%) scale(1.1); }
+        .track-nav-btn.prev { left: -24px; }
+        .track-nav-btn.next { right: -24px; }
+        .track-nav-btn svg { width: 20px; height: 20px; stroke-width: 2.5; }
+        
+        @media (max-width: 768px) {
+            .track-nav-btn { display: none; }
+        }
+
+        /* LUXURY NAVBAR */
+        .luxury-nav {
+            position: fixed; top: 0; left: 0; width: 100%; z-index: 999;
+            background: rgba(10, 10, 10, 0.4);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .luxury-nav.scrolled {
+            background: rgba(10, 10, 10, 0.9);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+        }
+        .luxury-nav-container {
+            max-width: 1400px; margin: 0 auto; padding: 0 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            height: 60px;
+        }
+        .nav-login-page {
+            background: transparent !important;
+            border-bottom: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            box-shadow: none !important;
+        }
+        .nav-login-page .luxury-nav-container {
+            display: flex; justify-content: center; gap: 60px;
+        }
+        .nav-login-page .luxury-nav-links { gap: 20px; }
+        .nav-login-page .luxury-nav-icons { gap: 15px; }
+        .nav-login-page .luxury-nav-links a:hover {
+            transform: scale(1.15);
+        }
+        /* CHECKOUT NAVBAR - Only Logo, fully transparent */
+        .nav-checkout-page {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-bottom: none !important;
+            box-shadow: none !important;
+            position: absolute !important; /* Move it out of the flow so it doesn't block content */
+        }
+        .nav-checkout-page .luxury-nav-links,
+        .nav-checkout-page .luxury-nav-icons {
+            display: none !important;
+        }
+        .nav-checkout-page .luxury-nav-container {
+            justify-content: space-between;
+            padding: 0 40px;
+        }
+        
+        /* Unified Checkout Action Buttons */
+        .checkout-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 8px 16px;
+            border-radius: 40px;
+            background: rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .checkout-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--brand-blue);
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            z-index: 0;
+        }
+        .checkout-btn:hover {
+            color: #fff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .checkout-btn:active {
+            transform: scale(0.95);
+            background: var(--brand-blue);
+            color: #fff !important;
+        }
+        .checkout-btn:hover::before {
+            transform: translateY(0);
+        }
+        .checkout-btn span, .checkout-btn svg {
+            position: relative;
+            z-index: 1;
+        }
+        .checkout-btn svg {
+            transition: transform 0.4s ease;
+        }
+        .checkout-btn:hover svg {
+            transform: scale(1.1) rotate(-10deg);
+        }
+        .luxury-brand {
+            font-family: var(--font-display);
+            font-size: 22px; color: var(--brand-blue); text-decoration: none;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            opacity: 0;
+            animation: brandFadeIn 1.5s ease forwards;
+        }
+        @keyframes brandFadeIn {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .luxury-nav-links { display: flex; gap: 28px; justify-content: center; align-items: center; }
+        .luxury-nav-links a {
+            font-family: var(--font-stack);
+            font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.6);
+            text-transform: uppercase; letter-spacing: 0.12em;
+            text-decoration: none; 
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            display: inline-block;
+            opacity: 0;
+            animation: navFadeIn 0.8s ease forwards;
+        }
+        .luxury-nav-links a:nth-child(1) { animation-delay: 0.2s; }
+        .luxury-nav-links a:nth-child(2) { animation-delay: 0.3s; }
+        .luxury-nav-links a:nth-child(3) { animation-delay: 0.4s; }
+        .luxury-nav-links a:nth-child(4) { animation-delay: 0.5s; }
+        .luxury-nav-links a:nth-child(5) { animation-delay: 0.6s; }
+        .luxury-nav-links a:nth-child(6) { animation-delay: 0.7s; }
+        
+        @keyframes navFadeIn {
+            0% { opacity: 0; transform: translateY(-5px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .luxury-nav-links a:hover { 
+            color: var(--brand-blue); 
+            transform: scale(1.08);
+        }
+        .luxury-nav-links a.active {
+            color: var(--brand-blue);
+        }
+        .luxury-nav-links a.active::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 100%; height: 1px; background: var(--brand-blue);
+        }
+        
+        /* New Branded Home Button */
+        .meridian-home-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--brand-blue);
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            padding: 8px 18px;
+            border-radius: 999px;
+            background: rgba(147, 122, 74, 0.05);
+            border: 1px solid rgba(147, 122, 74, 0.1);
+        }
+        .meridian-home-btn:hover {
+            background: var(--brand-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(147, 122, 74, 0.2);
+        }
+
+        .luxury-nav-icons { display: flex; gap: 36px; align-items: center; justify-content: flex-end; }
+        .luxury-nav-icons a, .luxury-nav-icons button {
+            color: #fff; text-decoration: none; background: none; border: none;
+            cursor: pointer; display: flex; align-items: center; 
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .luxury-search-expandable {
+            display: flex; align-items: center; justify-content: flex-end;
+            position: relative; width: 18px; height: 24px;
+            overflow: hidden; cursor: pointer;
+            transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .luxury-search-expandable:hover, .luxury-search-expandable:focus-within {
+            width: 160px;
+        }
+        .luxury-search-expandable .search-icon-btn {
+            background: none; border: none; padding: 0; color: #333; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); flex-shrink: 0; display: flex; align-items: center;
+        }
+        .luxury-search-expandable:hover .search-icon-btn, .luxury-search-expandable:focus-within .search-icon-btn {
+            color: var(--brand-blue); transform: scale(1.15);
+        }
+        .luxury-search-expandable input {
+            position: absolute; right: 28px; width: 130px;
+            background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: #fff; font-family: var(--font-stack); font-size: 11px;
+            padding: 4px 0; outline: none; opacity: 0; pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        .luxury-search-expandable:hover input, .luxury-search-expandable:focus-within input {
+            opacity: 1; pointer-events: auto; transition-delay: 0.1s; border-color: var(--brand-blue);
+        }
+        .luxury-search-expandable input::placeholder { color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.05em; }
+        .luxury-cart-expandable {
+            display: flex; align-items: center; justify-content: flex-end;
+            position: relative; width: 22px; height: 24px;
+            overflow: hidden; cursor: pointer; text-decoration: none; color: #fff;
+            transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .luxury-cart-expandable:hover {
+            width: 100px;
+        }
+        .luxury-cart-expandable .cart-icon-svg {
+            flex-shrink: 0; display: flex; align-items: center; position: relative;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .luxury-cart-expandable:hover .cart-icon-svg {
+            color: var(--brand-blue); transform: scale(1.1);
+        }
+        .luxury-cart-expandable span.cart-text {
+            position: absolute; right: 28px;
+            color: #fff; font-family: var(--font-stack); font-size: 10px;
+            font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
+            opacity: 0; pointer-events: none; white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+        .luxury-cart-expandable:hover span.cart-text {
+            opacity: 1; transform: translateX(-5px);
+            color: var(--brand-blue);
+        }
+        .luxury-cart-badge {
+            position: absolute; top: -6px; right: -8px;
+            background: #c9a84c; color: #000; font-size: 9px; font-weight: 700;
+            width: 15px; height: 15px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .luxury-cart-expandable:hover .luxury-cart-badge {
+            background: var(--brand-blue); color: #fff;
+        }
+        
+        .luxury-user-menu { position: relative; }
+        .luxury-user-btn {
+            width: 32px; height: 32px; border-radius: 50%; 
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 11px; font-weight: 700; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; background: rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            cursor: pointer;
+        }
+        .luxury-user-btn:hover, .luxury-user-btn.active {
+            transform: scale(1.1);
+            border-color: var(--brand-blue);
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+        }
+        .luxury-dropdown {
+            position: absolute; top: calc(100% + 15px); right: 0;
+            width: 220px; background: rgba(20, 20, 20, 0.7); 
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; padding: 12px 0;
+            z-index: 1000;
+            opacity: 0; visibility: hidden;
+            transform: translateY(10px) scale(0.95);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+        .luxury-dropdown.show {
+            opacity: 1; visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+        .luxury-dropdown::before {
+            content: ''; position: absolute; top: -6px; right: 12px;
+            width: 12px; height: 12px; background: rgba(20, 20, 20, 0.7);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            transform: rotate(45deg);
+            backdrop-filter: blur(25px);
+        }
+        .luxury-dropdown a, .luxury-dropdown button {
+            padding: 12px 24px; color: rgba(255,255,255,0.7); 
+            font-size: 11px; font-weight: 600; text-transform: uppercase;
+            letter-spacing: 0.1em; text-align: left; background: none; 
+            border: none; cursor: pointer; width: 100%;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+        .luxury-dropdown a:hover, .luxury-dropdown button:hover { 
+            background: rgba(255,255,255,0.05); 
+            color: #fff;
+            padding-left: 28px;
+        }
+        .luxury-dropdown .divider { 
+            height: 1px; background: rgba(255,255,255,0.08); 
+            margin: 8px 16px; 
+        }
+        
+        /* MODERN FOOTER CARDS (IMAGE 2 STYLE) */
+        .footer-modern-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 32px; margin-bottom: 80px;
+        }
+        @media(max-width:900px){ .footer-modern-grid { grid-template-columns: 1fr; } }
+        
+        .footer-modern-card {
+            display: flex; gap: 32px; padding: 48px;
+            background: rgba(255,255,255,0.015);
+            border: 1px solid rgba(255,255,255,0.03);
+            border-radius: 4px; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden;
+        }
+        .footer-modern-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, rgba(201, 168, 76, 0.08), transparent);
+            opacity: 0; transition: opacity 0.5s;
+        }
+        .footer-modern-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(201, 168, 76, 0.4);
+            background: rgba(255,255,255,0.02);
+            box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        }
+        .footer-modern-card:hover::before { opacity: 1; }
+        
+        .footer-card-icon {
+            width: 60px; height: 60px; flex-shrink: 0;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(201, 168, 76, 0.05);
+            border: 1px solid rgba(201, 168, 76, 0.1);
+            color: #c9a84c; border-radius: 50%;
+            transition: all 0.5s; position: relative; z-index: 2;
+        }
+        .footer-card-icon svg { width: 28px; height: 28px; }
+        .footer-modern-card:hover .footer-card-icon {
+            background: #c9a84c; color: #000;
+            transform: scale(1.1) rotate(15deg);
+        }
+        
+        .footer-card-content { position: relative; z-index: 2; text-align: left; }
+        .footer-card-content h3 {
+            font-family: var(--font-display); font-size: 20px; font-weight: 400;
+            color: #fff; margin-bottom: 24px; letter-spacing: 0.05em;
+            transition: color 0.3s;
+        }
+        .footer-modern-card:hover h3 { color: #c9a84c; }
+        .footer-card-content ul { list-style: none; padding: 0; margin: 0; }
+        .footer-card-content ul li { margin-bottom: 12px; }
+        .footer-card-content ul li a {
+            color: rgba(255,255,255,0.45); text-decoration: none; font-size: 14px;
+            transition: all 0.3s ease; display: block;
+        }
+        .footer-card-content ul li a:hover { color: #fff; transform: translateX(5px); }
+        
+        /* IDEAL HORIZONTAL NEWSLETTER (IMAGE 2) */
+        .footer-newsletter-horizontal {
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 60px; margin-bottom: 80px; border-radius: 4px;
+            gap: 40px; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @media(max-width:900px){ .footer-newsletter-horizontal { flex-direction: column; text-align: center; padding: 40px 20px; } }
+        
+        .newsletter-info h4 { font-family: var(--font-display); font-size: 32px; font-weight: 400; color: #fff; margin-bottom: 12px; letter-spacing: 0.05em; }
+        .newsletter-info p { color: rgba(255,255,255,0.5); font-size: 15px; max-width: 450px; line-height: 1.6; }
+        
+        .newsletter-form-alt { flex: 1; display: flex; justify-content: flex-end; width: 100%; }
+        .newsletter-input-group { display: flex; gap: 15px; width: 100%; max-width: 550px; }
+        .newsletter-input-group input {
+            flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+            padding: 18px 25px; color: #fff; font-family: var(--font-stack); font-size: 14px; outline: none; transition: all 0.3s;
+        }
+        .newsletter-input-group input:focus { border-color: #c9a84c; background: rgba(255,255,255,0.08); }
+        .newsletter-input-group button {
+            background: #fff; color: #000; border: none; padding: 0 40px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.15em; font-size: 12px; cursor: pointer; transition: all 0.3s; white-space: nowrap;
+        }
+        .newsletter-input-group button:hover { background: #c9a84c; color: #000; transform: translateY(-2px); }
+
+        /* FOOTER CERTIFICATE (IMAGE 3 FIX) */
+        .footer-cert-overlay { padding: 40px 0 80px; perspective: 2000px; }
+        .footer-cert-card {
+            max-width: 600px; margin: 0 auto; background: linear-gradient(135deg, #1a1a1a, #0a0a0a);
+            padding: 60px; position: relative; border: 1px solid rgba(201, 168, 76, 0.3);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8), 0 0 50px rgba(201, 168, 76, 0.1);
+            animation: certSlideUp 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes certSlideUp { 0% { opacity:0; transform:translateY(40px) rotateX(15deg); } 100% { opacity:1; transform:translateY(0) rotateX(0); } }
+        .cert-inner { text-align: center; position: relative; z-index: 2; }
+        .cert-logo { font-family: var(--font-display); font-size: 24px; color: #c9a84c; letter-spacing: 0.2em; margin-bottom: 10px; }
+        .cert-label { font-size: 10px; color: rgba(255,255,255,0.4); letter-spacing: 0.4em; margin-bottom: 40px; }
+        .cert-title { font-family: var(--font-display); font-size: 42px; color: #fff; margin-bottom: 20px; font-weight: 400; }
+        .cert-text { color: rgba(255,255,255,0.6); font-size: 16px; line-height: 1.6; margin-bottom: 40px; }
+        .cert-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; }
+        .cert-id { font-family: monospace; font-size: 12px; color: rgba(255,255,255,0.3); }
+        .cert-seal { font-size: 24px; color: #c9a84c; text-shadow: 0 0 10px rgba(201, 168, 76, 0.5); }
+        
+        .footer-bottom-flex { 
+            padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.05);
+            display: flex; justify-content: space-between; align-items: center; 
+            font-size: 10px; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 0.15em; 
+        }
+        .footer-legal-links a { color: rgba(255,255,255,0.3); text-decoration: none; margin-left: 24px; transition: color 0.3s; }
+        .footer-legal-links a:hover { color: #fff; }
+
+        /* ── Transactional Page Styles (Cart/Checkout) ── */
+        .transactional-page {
+            background-color: #0a0a0a !important;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(147, 122, 74, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(147, 122, 74, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(147, 122, 74, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(147, 122, 74, 0.08) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(147, 122, 74, 0.1) 0px, transparent 50%) !important;
+            background-attachment: fixed !important;
+        }
+        .transactional-page #cart-wrapper,
+        .transactional-page .checkout-layout {
+            background: rgba(255, 255, 255, 0.03) !important;
+            backdrop-filter: blur(30px) saturate(180%) !important;
+            -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+            border-radius: 40px !important;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5) !important;
+            margin-top: 60px !important;
+            padding: 60px 40px !important;
+            position: relative;
+            z-index: 1;
+        }
+        .transactional-page .checkout-section,
+        .transactional-page .checkout-summary-sticky,
+        .transactional-page .apple-bag-summary {
+            background: rgba(255, 255, 255, 0.02) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.05) !important;
+        }
+        .transactional-page .meridian-checkout-page {
+            background: transparent !important;
+        }
+        
+        /* ── Admin Shimmer Hover Effect ── */
+        .shimmer-hover { transition: all 0.3s ease; position: relative; }
+        .shimmer-hover:hover, .shimmer-hover:focus {
+            color: #000 !important;
+            -webkit-text-fill-color: #000 !important;
+            background: none !important;
+            transform: scale(1.05);
+            outline: none;
+            display: inline-block;
+        }
+        .shimmer-hover:active {
+            transform: scale(0.95) !important;
+            color: #000 !important;
+            -webkit-text-fill-color: #000 !important;
+            background: none !important;
+            opacity: 1 !important;
+        }
+        /* Fallback for browsers that don't support text-clip */
+        @supports not (-webkit-background-clip: text) {
+            .shimmer-hover:hover {
+                color: #c9a84c !important;
+                background: none;
+            }
+        }
+        @keyframes shimmer-anim {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        /* For SVGs to shimmer */
+        .shimmer-hover:hover svg {
+            stroke: url(#shimmer-gradient);
+            filter: drop-shadow(0 0 5px rgba(147, 122, 74, 0.3));
+        }
+        body { opacity: 1; transition: opacity 0.4s ease; }
+        .cart-toast-msg {
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+            background: #fff; color: #333; border: 1px solid rgba(0,0,0,0.1);
+            padding: 12px 24px; border-radius: 0;
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+            z-index: 2147483647 !important; pointer-events: none;
+            opacity: 0; transition: opacity 0.25s, transform 0.3s;
+            display: flex; align-items: center; gap: 12px;
+        }
+    </style>
+</head>
+<body class="{% if request.resolver_match.url_name in 'checkout cart' %}transactional-page{% endif %}">
+    <!-- Page loader overlay -->
+    <div id="page-loader"><div class="page-loader-shimmer"></div></div>
+    <!-- Luxury Navbar -->
+    <nav class="luxury-nav {% if request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}nav-login-page{% elif request.resolver_match.url_name in 'checkout cart order_detail order_list' %}nav-checkout-page{% endif %}" id="luxury-nav">
+        <div class="luxury-nav-container">
+            {% if request.resolver_match.url_name == 'home' %}
+                <a href="{% url 'home' %}" class="luxury-brand">MERIDIAN</a>
+            {% else %}
+                <a href="{% url 'home' %}" class="meridian-home-btn" style="
+                    display: flex; align-items: center; gap: 10px;
+                    text-decoration: none; color: #fff;
+                    background: rgba(255,255,255,0.05);
+                    padding: 8px 16px; border-radius: 12px;
+                    border: 1px solid rgba(255,255,255,0.1);
+                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+                " onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.transform='translateY(-1px)';" onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.transform='translateY(0)';" id="home-nav-btn">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span style="font-size:12px; font-weight: 600; text-transform:uppercase; letter-spacing: 0.05em;">Bosh sahifaga</span>
+                </a>
+            {% endif %}
+
+            {% if request.resolver_match.url_name in 'checkout order_detail order_list' %}
+            <div style="display: flex; align-items: center; gap: 20px;">
+                <a href="{% url 'cart' %}" class="checkout-btn">
+                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    <span>Savatchaga qaytish</span>
+                </a>
+                
+                {% if request.resolver_match.url_name in 'order_detail order_list' and user.is_authenticated %}
+                {% if not user.is_staff and not user.is_superuser and user.user_type != 'admin' %}
+                <div class="luxury-user-menu">
+                    <button class="luxury-user-btn">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                    </button>
+                    <div class="luxury-dropdown">
+                        <a href="{% url 'profile' %}" class="shimmer-hover">Profil</a>
+                        <a href="{% url 'order_list' %}" class="shimmer-hover">Buyurtmalar</a>
+                        <div class="divider"></div>
+                        <form method="POST" action="{% url 'logout' %}" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="shimmer-hover" style="color:#ff3b30;">Chiqish</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+            {% endif %}
+            
+            {% if request.resolver_match.url_name not in 'checkout cart order_detail order_list' %}
+            <div class="luxury-nav-links">
+                {% if user.is_authenticated and user.is_staff or user.is_superuser or user.user_type == 'admin' %}
+                    <a href="{% url 'profile' %}" class="shimmer-hover" style="text-transform: uppercase; line-height:1;">PROFIL</a>
+                    <a href="{% url 'order_list' %}" class="shimmer-hover" style="text-transform: uppercase; line-height:1;">BUYURTMALAR</a>
+                    <a href="{% url 'manager_dashboard' %}" class="shimmer-hover" style="color:#c9a84c; text-transform: uppercase; line-height:1;">BOSHQRUV</a>
+                    <form method="POST" action="{% url 'logout' %}" style="display:flex; align-items:center; margin:0;">
+                        {% csrf_token %}
+                        <button type="submit" class="shimmer-hover" style="color:#ff3b30; font-family:var(--font-stack); font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.12em; background:none; border:none; cursor:pointer; padding:0; margin:0; line-height:1;">CHIQISH</button>
+                    </form>
+                {% elif user.is_authenticated %}
+                    <a href="{% url 'product_list' %}" class="{% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">Galereya</a>
+                    <a href="{% url 'order_list' %}" class="shimmer-hover">Buyurtmalarim</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <div class="luxury-nav-icons">
+                {% if user.is_authenticated %}
+                <form action="{% url 'product_list' %}" method="GET" class="luxury-search-expandable">
+                    <input type="text" name="q" placeholder="Qidiruv..." autocomplete="off">
+                    <button type="submit" aria-label="Qidiruv" class="search-icon-btn shimmer-hover">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                </form>
+                
+                <a href="{% url 'cart' %}" class="luxury-cart-expandable" aria-label="Savatcha">
+                    <span class="cart-text">SAVATCHA</span>
+                    <div class="cart-icon-svg">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="1.5" fill="none"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                        {% with cart_count=user.cart_items.count %}
+                            {% if cart_count > 0 %}
+                                <span class="luxury-cart-badge">{{ cart_count }}</span>
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </a>
+                
+                <div class="luxury-user-menu">
+                    <button class="luxury-user-btn">
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                    </button>
+                    <div class="luxury-dropdown">
+                        <a href="{% url 'profile' %}" class="shimmer-hover">Profil</a>
+                        <a href="{% url 'order_list' %}" class="shimmer-hover">Buyurtmalar</a>
+                        <div class="divider"></div>
+                        <form method="POST" action="{% url 'logout' %}" style="margin:0;">
+                            {% csrf_token %}
+                            <button type="submit" class="shimmer-hover" style="color:#ff3b30;">Chiqish</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages and request.resolver_match.url_name != 'login' and request.resolver_match.url_name != 'register' %}
+    <div class="django-toast-container" style="
+        position: fixed; top: 90px; right: 24px; z-index: 999999;
+        display: flex; flex-direction: column; gap: 12px;
+        pointer-events: none;
+    ">
+        {% for message in messages %}
+        <div class="django-toast toast-{{ message.tags }}" style="
+            background: rgba(29,29,31,0.95); color: white;
+            padding: 14px 24px; border-radius: 16px;
+            font-size: 14px; font-weight: 500; letter-spacing: -0.01em;
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            pointer-events: auto;
+            display: flex; align-items: center; gap: 12px;
+            animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            cursor: pointer;
+        " onclick="this.style.opacity='0'; this.style.transform='translateX(20px)'; setTimeout(()=>this.remove(), 300)">
+            {% if message.tags == 'success' %}
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="#34c759" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            {% elif message.tags == 'error' %}
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="#ff3b30" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            {% elif message.tags == 'warning' %}
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="#ff9f0a" stroke-width="2.5" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            {% else %}
+                <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            {% endif %}
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <style>
+    @keyframes slideInRight {
+        0% { transform: translateX(110%); opacity: 0; }
+        100% { transform: translateX(0); opacity: 1; }
+    }
+    .django-toast { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+    </style>
+    {% endif %}
+
+    <!-- Page Content -->
+    <main class="page-wrapper page-content-wrap">
+        {% block content %}
+        {% endblock content %}
+    </main>
+
+    <!-- Block for fixed positioning elements to escape transform animations -->
+    {% block floating_cart %}
+    {% endblock %}
+
+    <!-- Apple Spotlight Search Overlay -->
+    <div id="search-overlay" style="
+        position:fixed; inset:0; z-index:99999;
+        background:rgba(0,0,0,0.45);
+        backdrop-filter:blur(20px);
+        -webkit-backdrop-filter:blur(20px);
+        display:none; align-items:flex-start; justify-content:center;
+        padding-top:15vh;
+        opacity:0;
+        transition:opacity 0.2s ease;
+    " onclick="closeSearchIfOutside(event)">
+        <div style="width:90%; max-width:620px;">
+            <form action="{% url 'product_list' %}" method="GET" id="search-form">
+                <div style="
+                    background:rgba(255,255,255,0.12);
+                    border:1px solid rgba(255,255,255,0.25);
+                    border-radius:18px;
+                    display:flex;
+                    align-items:center;
+                    padding:0 20px;
+                    gap:14px;
+                ">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none" style="flex-shrink:0;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        id="search-input"
+                        name="q"
+                        type="text"
+                        placeholder="Mahsulot qidiring..."
+                        autocomplete="off"
+                        style="
+                            flex:1;
+                            background:none;
+                            border:none;
+                            outline:none;
+                            font-size:22px;
+                            font-weight:400;
+                            color:white;
+                            padding:20px 0;
+                            letter-spacing:-0.01em;
+                        "
+                    >
+                    <button type="button" onclick="closeSearch()" style="
+                        background:rgba(255,255,255,0.15);
+                        border:none;
+                        color:white;
+                        font-size:13px;
+                        font-weight:500;
+                        padding:6px 12px;
+                        border-radius:8px;
+                        cursor:pointer;
+                        flex-shrink:0;
+                    ">Esc</button>
+                </div>
+                <div style="margin-top:12px; font-size:13px; color:rgba(255,255,255,0.5); text-align:center;">
+                    Mahsulot nomi yoki tavsifi bo'yicha qidirish
+                </div>
+                <!-- Suggestions Container -->
+                <div id="search-suggestions" style="
+                    margin-top: 24px;
+                    max-height: 400px;
+                    overflow-y: auto;
+                    display: none;
+                    background: rgba(255,255,255,0.05);
+                    border: 1px solid rgba(255,255,255,0.1);
+                    border-radius: 18px;
+                    padding: 12px;
+                    backdrop-filter: blur(20px);
+                "></div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+    function openSearch() {
+        const overlay = document.getElementById('search-overlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => { overlay.style.opacity = '1'; }, 10);
+        setTimeout(() => { document.getElementById('search-input').focus(); }, 50);
+        document.body.style.overflow = 'hidden';
+    }
+    function closeSearch() {
+        const overlay = document.getElementById('search-overlay');
+        overlay.style.opacity = '0';
+        setTimeout(() => { overlay.style.display = 'none'; }, 200);
+        document.body.style.overflow = '';
+    }
+    function closeSearchIfOutside(e) {
+        if (e.target === document.getElementById('search-overlay')) closeSearch();
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeSearch();
+        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            openSearch();
+        }
+    });
+
+    // ── Search Suggestions Logic ──
+    (function() {
+        const input = document.getElementById('search-input');
+        const container = document.getElementById('search-suggestions');
+        let debounceTimer;
+
+        input.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+            const query = this.value.trim();
+            
+            if (query.length < 2) {
+                container.style.display = 'none';
+                return;
+            }
+
+            debounceTimer = setTimeout(() => {
+                fetch(`{% url 'search_suggestions' %}?q=${encodeURIComponent(query)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.results && data.results.length > 0) {
+                            renderSuggestions(data.results);
+                        } else {
+                            container.innerHTML = '<div style="padding: 20px; text-align: center; color: rgba(255,255,255,0.4); font-size: 14px;">Hech narsa topilmadi</div>';
+                            container.style.display = 'block';
+                        }
+                    })
+                    .catch(() => {
+                        container.style.display = 'none';
+                    });
+            }, 250);
+        });
+
+        function renderSuggestions(results) {
+            container.innerHTML = '';
+            results.forEach(item => {
+                const div = document.createElement('a');
+                div.href = item.url;
+                div.style.cssText = `
+                    display: flex; align-items: center; gap: 16px;
+                    padding: 12px 16px;
+                    text-decoration: none;
+                    border-radius: 12px;
+                    transition: background 0.2s;
+                    margin-bottom: 4px;
+                `;
+                div.onmouseover = () => div.style.background = 'rgba(255,255,255,0.08)';
+                div.onmouseout = () => div.style.background = 'transparent';
+
+                const imgHtml = item.image 
+                    ? `<img src="${item.image}" style="width: 44px; height: 44px; object-fit: contain; background: rgba(255,255,255,0.05); border-radius: 8px;">`
+                    : `<div style="width: 44px; height: 44px; background: rgba(255,255,255,0.05); border-radius: 8px; display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,0.2);">✦</div>`;
+
+                div.innerHTML = `
+                    ${imgHtml}
+                    <div style="flex: 1;">
+                        <div style="color: #fff; font-size: 15px; font-weight: 500;">${item.name}</div>
+                        <div style="color: rgba(255,255,255,0.4); font-size: 12px;">${item.brand || ''}</div>
+                    </div>
+                    <div style="color: var(--brand-blue); font-weight: 600; font-size: 14px;">$${item.price}</div>
+                `;
+                container.appendChild(div);
+            });
+            container.style.display = 'block';
+        }
+    })();
+
+    // Scroll-aware navbar
+    (function() {
+        const nav = document.querySelector('.luxury-nav');
+        if (!nav) return;
+        function updateNav() {
+            if (window.scrollY > 10) {
+                nav.classList.add('scrolled');
+            } else {
+                nav.classList.remove('scrolled');
+            }
+        }
+        window.addEventListener('scroll', updateNav, { passive: true });
+        updateNav();
+    })();
+    </script>
+
+    <!-- Luxury Footer -->
+    <footer class="luxury-footer">
+        <div class="luxury-footer-container">
+            
+
+
+            
+            <div class="footer-bottom-flex">
+                <div class="copyright">
+                    &copy; {% now "Y" %} MERIDIAN Inc. Barcha huquqlar himoyalangan. Rasmiy Diler.
+                </div>
+                <div class="footer-legal-links">
+                    <a href="{% url 'help_page' %}">Maxfiylik Siyosati</a>
+                    <a href="{% url 'help_page' %}">Foydalanish Shartlari</a>
+                    <a href="{% url 'help_page' %}">Sayt Xaritasi</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Auto-hide messages script + Global AJAX Cart Handler -->
+    <script>
+        // ── Auto hide messages ──
+        setTimeout(function() {
+            let msgs = document.querySelectorAll('.django-toast');
+            msgs.forEach((msg, i) => {
+                setTimeout(() => {
+                    msg.style.opacity = '0';
+                    msg.style.transform = 'translateX(20px)';
+                    setTimeout(() => msg.remove(), 300);
+                }, i * 150); // slight stagger
+            });
+        }, 5000);
+
+        // ── Toast notification ──
+        function showCartToast(message, isSuccess) {
+            let existing = document.getElementById('cart-toast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'cart-toast';
+            toast.className = 'cart-toast-msg';
+
+            const icon = isSuccess
+                ? `<svg viewBox="0 0 24 24" width="15" height="15" stroke="#34c759" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+                : `<svg viewBox="0 0 24 24" width="15" height="15" stroke="#ff3b30" stroke-width="2.5" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+            toast.innerHTML = icon + message;
+            document.body.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+            });
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(-50%) translateY(-10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // ── Update navbar cart badge ──
+        function updateCartBadge(count) {
+            // Find or create badge
+            const bagLink = document.querySelector('a[aria-label="Savatcha"]');
+            if (!bagLink) return;
+
+            let badge = bagLink.querySelector('.cart-badge');
+            if (count > 0) {
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = 'cart-badge';
+                    badge.style.cssText = `
+                        position: absolute; top: -4px; right: -4px;
+                        width: 17px; height: 17px;
+                        background: #ff3b30; color: white;
+                        font-size: 10px; font-weight: 700;
+                        border-radius: 50%;
+                        display: flex; align-items: center; justify-content: center;
+                        border: 1.5px solid white;
+                        line-height: 1; z-index: 10;
+                        pointer-events: none;
+                        transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+                    `;
+                    bagLink.appendChild(badge);
+                }
+                // Bounce animation
+                badge.style.transform = 'scale(1.5)';
+                badge.textContent = count;
+                setTimeout(() => badge.style.transform = 'scale(1)', 250);
+            } else {
+                if (badge) badge.remove();
+            }
+
+            // Also update ALL floating cart bars on the page
+            ['floating-cart-bar', 'floating-cart-bar-detail'].forEach(function(barId) {
+                const bar = document.getElementById(barId);
+                if (!bar) return;
+                if (count > 0) {
+                    bar.style.display = 'flex';
+                    // Update any [data-cart-count] spans inside
+                    bar.querySelectorAll('[data-cart-count]').forEach(function(el) {
+                        el.textContent = count;
+                    });
+                } else {
+                    bar.style.display = 'none';
+                }
+            });
+        }
+
+        // ── AJAX Cart Form Handler ──
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('button[data-ajax-cart], .ajax-cart-btn');
+            if (!btn) return;
+
+            const form = btn.closest('form');
+            if (!form) return;
+
+            e.preventDefault();
+
+            const url = form.action;
+            const data = new FormData(form);
+            const productName = btn.closest('[data-product-name]')?.dataset.productName || 'Mahsulot';
+
+            // Button loading state
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" stroke="white" stroke-width="2" fill="none" style="animation:spin 0.8s linear infinite"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`;
+            btn.disabled = true;
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: data,
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    updateCartBadge(data.cart_count);
+                    showCartToast(data.message || '✓ Savatchaga qo\'shildi!', true);
+                    // Restore button with checkmark briefly
+                    btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" stroke="white" stroke-width="2.5" fill="none"><polyline points="20 6 9 17 4 12"></polyline></svg> Qo'shildi`;
+                    btn.style.background = '#34c759';
+                    setTimeout(() => {
+                        btn.innerHTML = originalContent;
+                        btn.style.background = '';
+                        btn.disabled = false;
+                    }, 1200);
+                }
+            })
+            .catch(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                showCartToast('Xatolik yuz berdi', false);
+            });
+        });
+
+        // ── Profile Dropdown Click Toggle ──
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.luxury-user-btn');
+            const dropdown = btn ? btn.parentElement.querySelector('.luxury-dropdown') : null;
+            const allDropdowns = document.querySelectorAll('.luxury-dropdown');
+            const allBtns = document.querySelectorAll('.luxury-user-btn');
+
+            if (btn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const isShowing = dropdown.classList.contains('show');
+                
+                // Close others
+                allDropdowns.forEach(d => d.classList.remove('show'));
+                allBtns.forEach(b => b.classList.remove('active'));
+
+                if (!isShowing) {
+                    dropdown.classList.add('show');
+                    btn.classList.add('active');
+                }
+            } else if (!e.target.closest('.luxury-dropdown')) {
+                allDropdowns.forEach(d => d.classList.remove('show'));
+                allBtns.forEach(b => b.classList.remove('active'));
+            }
+        });
+    </script>
+
+    <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+
+    <script>
+    /* ── Smooth Page Navigation ─────────────────────────────── */
+    (function() {
+        var leaving = false;
+
+        /* Fade body IN — always called when page becomes visible */
+        function fadeIn() {
+            document.body.style.transition = 'opacity 0.18s ease';
+            document.body.style.opacity = '1';
+        }
+
+        /* Fade body OUT then navigate */
+        function fadeOut(cb) {
+            if (leaving) return;
+            leaving = true;
+            document.body.style.transition = 'opacity 0.13s ease';
+            document.body.style.opacity = '0';
+            setTimeout(cb, 135);
+        }
+
+        /* Restore after bfcache restore (back/forward navigation) */
+        window.addEventListener('pageshow', function(e) {
+            leaving = false;
+            fadeIn();
+        });
+
+        /* Initial page load fade-in */
+        document.addEventListener('DOMContentLoaded', function() {
+            var loader = document.getElementById('page-loader');
+            if (loader) {
+                loader.classList.add('hidden');
+                setTimeout(function() { loader.remove(); }, 350);
+            }
+            fadeIn();
+        });
+
+        /* Safety net — always restore after 600ms max */
+        setTimeout(fadeIn, 600);
+
+        // Intercept link clicks — skip [data-ajax-zone] areas
+        document.addEventListener('click', function(e) {
+            var link = e.target.closest('a[href]');
+            if (!link) return;
+            /* Skip AJAX-managed zones (product filters, etc.) */
+            if (link.closest('[data-ajax-zone]')) return;
+            var href = link.getAttribute('href');
+            if (!href || href === '#' || href.startsWith('javascript') ||
+                href.startsWith('mailto') || href.startsWith('tel') ||
+                link.target === '_blank' || link.download ||
+                e.ctrlKey || e.metaKey || e.shiftKey) return;
+            if (link.origin && link.origin !== location.origin) return;
+
+            // Skip fade out if jumping to an anchor on the SAME page
+            if (link.pathname === location.pathname && link.search === location.search && link.hash) {
+                return; // Let browser natively jump to the id without fading out!
+            }
+
+            e.preventDefault();
+            var dest = link.href;
+            fadeOut(function() { location.href = dest; });
+        }, true);
+
+        /* Intercept GET form submits — skip [data-ajax-zone] areas */
+        document.addEventListener('submit', function(e) {
+            var form = e.target;
+            if (form.closest('[data-ajax-zone]')) return;
+            if (form.method && form.method.toLowerCase() !== 'get') return;
+            e.preventDefault();
+            var dest = form.action + '?' + new URLSearchParams(new FormData(form)).toString();
+            fadeOut(function() { location.href = dest; });
+        }, true);
+    })();
+    </script>
+
+    <script>
+    /* ── Newsletter AJAX & Reveal ── */
+    (function() {
+        const footerNewsForm = document.getElementById('footer-newsletter-form');
+        if (footerNewsForm) {
+            footerNewsForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const btn = this.querySelector('button');
+                btn.disabled = true;
+                btn.textContent = 'KUTILMOQDA...';
+
+                fetch(this.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('newsletter-main-wrap').style.display = 'none';
+                        document.getElementById('footer-subscription-success').style.display = 'block';
+                    } else {
+                        alert(data.message || 'Xatolik yuz berdi');
+                        btn.disabled = false;
+                        btn.textContent = 'OBUNA BO\'LISH';
+                    }
+                })
+                .catch(() => {
+                    alert('Tarmoq xatosi');
+                    btn.disabled = false;
+                    btn.textContent = 'OBUNA BO\'LISH';
+                });
+            });
+        }
+    })();
+    </script>
+
+    <!-- ══ GLOBAL HELP BUTTON ══ -->
+    {% if request.resolver_match.url_name != 'checkout' %}
+    <a href="{% url 'help_page' %}" id="help-fab" title="Yordam" style="
+        position:fixed; bottom:32px; right:24px; z-index:49000;
+        width:52px; height:52px; border-radius:50%;
+        background:rgba(29,29,31,0.9); color:white; border:none;
+        display:flex; align-items:center; justify-content:center;
+        cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,0.25);
+        backdrop-filter:blur(12px); transition:all .3s cubic-bezier(.34,1.56,.64,1);
+        font-size:22px; font-weight:700; letter-spacing:-1px; text-decoration:none;
+    " onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">?</a>
+    {% endif %}
+
+    {% block help_content %}{% endblock %}
+
+    <svg style="width:0; height:0; position:absolute;">
+        <linearGradient id="shimmer-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff0000" />
+            <stop offset="14%" stop-color="#ff7f00" />
+            <stop offset="28%" stop-color="#ffff00" />
+            <stop offset="42%" stop-color="#00ff00" />
+            <stop offset="56%" stop-color="#0000ff" />
+            <stop offset="70%" stop-color="#4b0082" />
+            <stop offset="100%" stop-color="#8f00ff" />
+            <animate attributeName="x1" from="-100%" to="100%" dur="2s" repeatCount="indefinite" />
+            <animate attributeName="x2" from="0%" to="200%" dur="2s" repeatCount="indefinite" />
+        </linearGradient>
+    </svg>
+    <script>
+        window.scrollTrack = function(btn, distance) {
+            const wrapper = btn.closest('.track-wrapper');
+            const track = wrapper ? wrapper.querySelector('.scroll-track, .pp-collections-track, .pp-products-track, .pp-arrivals-track, .pp-brands-track') : null;
+            if (track) {
+                track.scrollBy({ left: distance, behavior: 'smooth' });
+            }
+        };
+    </script>
+</body>
+</html>

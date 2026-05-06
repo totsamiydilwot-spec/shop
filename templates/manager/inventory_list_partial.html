@@ -1,0 +1,75 @@
+{% for item in inventory_items %}
+<tr style="transition: background 0.1s;" onmouseover="this.style.background='rgba(201,168,76,0.08)'" onmouseout="this.style.background='transparent'">
+    <td style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div style="position: relative;">
+                {% with primary_image=item.product.images.first %}
+                {% if primary_image %}
+                    <img src="{{ primary_image.image_url.url }}" alt="{{ item.product.product_name }}" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border);">
+                {% else %}
+                    <div style="width: 44px; height: 44px; border-radius: 10px; background: var(--input-bg); display: flex; align-items: center; justify-content: center; color: var(--muted); border: 1px solid var(--border);">
+                        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="1.5" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+            <div>
+                <div style="font-weight: 600; color: var(--text); font-size: 14px;">{{ item.product.product_name }}</div>
+                {% if item.variant %}
+                    <div style="font-size: 12px; color: #0071e3; font-weight: 500;">
+                        Variant: {{ item.variant.variant_name }}
+                    </div>
+                {% else %}
+                    <div style="font-size: 12px; color: var(--muted);">{{ item.product.category.category_name }}</div>
+                {% endif %}
+            </div>
+        </div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-family: 'SF Mono', 'Courier New', monospace; font-size: 12px; color: var(--muted);">
+        {{ item.variant.sku|default:item.product.sku|default:"—" }}
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); font-weight: 500; font-size: 13px; color: var(--text); opacity: 0.75;">
+        {{ item.warehouse.warehouse_name }}
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 700; font-size: 15px; {% if item.quantity_available <= 0 %}color: #ff3b30;{% elif item.quantity_available <= 5 %}color: #ff9500;{% else %}color: var(--text);{% endif %}">
+            {{ item.quantity_available }}
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">{{ item.current_price_formatted }} $</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 700; font-size: 14px; color: var(--text);">
+            {{ item.row_total_formatted }}
+        </div>
+        <div style="font-size: 10px; color: var(--muted); text-transform: uppercase;">$</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        {% if item.quantity_available <= 0 %}
+            <span style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; background: rgba(255,59,48,0.08); color: #ff3b30; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;">Tugagan</span>
+        {% elif item.quantity_available <= 5 %}
+            <span style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; background: rgba(255,149,0,0.08); color: #ff9500; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;">Kam qolgan</span>
+        {% else %}
+            <span style="display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; background: rgba(52,199,89,0.12); color: #32d74b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;">Yetarli</span>
+        {% endif %}
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--muted); font-size: 12px;">
+        {{ item.last_restock_date|date:"d.m.Y H:i"|default:"Noma'lum" }}
+    </td>
+    <td style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: right;">
+        <a href="{% url 'manager_product_edit' item.product.id %}" class="mgr-btn" 
+           style="padding: 6px 14px; background: #0071e3; color: #ffffff; font-size: 12px; font-weight: 600; border-radius: 8px; text-decoration: none;">
+            Tahrirlash
+        </a>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="8" style="text-align: center; color: var(--muted); padding: 100px 20px; background: var(--card);">
+        <div style="margin-bottom: 16px; opacity: 0.3;">
+            <svg viewBox="0 0 24 24" width="64" height="64" stroke="currentColor" stroke-width="1" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+        </div>
+        <div style="font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px;">Hech narsa topilmadi</div>
+        <div style="font-size: 14px; max-width: 400px; margin: 0 auto;">Qidiruv bo'yicha hech qanday mahsulot topilmadi. Qidiruv so'zini o'zgartirib ko'ring yoki barcha mahsulotlarni ko'rish uchun filtrlarni tozalang.</div>
+    </td>
+</tr>
+{% endfor %}

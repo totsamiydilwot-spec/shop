@@ -1,0 +1,250 @@
+{% extends 'manager/base_manager.html' %}
+
+{% block title %}Do'kon Sozlamalari — MERIDIAN Manager{% endblock %}
+{% block nav_storefront %}active{% endblock %}
+{% block page_title %}Sayt Sozlamalari{% endblock %}
+
+{% block content %}
+<div class="mgr-tabs">
+    <a href="{% url 'manager_storefront' %}" class="mgr-tab active">Sozlamalar</a>
+    <a href="{% url 'manager_category_list' %}" class="mgr-tab">Kategoriyalar</a>
+    <a href="{% url 'manager_brand_list' %}" class="mgr-tab">Brendlar</a>
+</div>
+
+<form method="POST" enctype="multipart/form-data" class="mgr-brand-form">
+    {% csrf_token %}
+    
+    <div class="mgr-form-grid">
+        <div class="mgr-form-main">
+            <!-- SITE SETTINGS -->
+            <div class="mgr-card" style="background:var(--card); border-radius:24px; border:1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow:hidden;">
+                <div style="padding:24px 30px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.03);">
+                    <div style="font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text);">Umumiy Ma'lumotlar</div>
+                </div>
+                <div style="padding:32px;">
+                    <div class="mgr-form-row">
+                        <div class="mgr-form-group">
+                            <label>Sayt Nomi</label>
+                            <input type="text" name="site-site_name" class="mgr-input" value="{{ site_form.site_name.value|default:'' }}" placeholder="MERIDIAN">
+                        </div>
+                        <div class="mgr-form-group">
+                            <label>Domen / URL</label>
+                            <input type="text" name="site-site_domain" class="mgr-input" value="{{ site_form.site_domain.value|default:'' }}" placeholder="meridian.uz">
+                        </div>
+                    </div>
+
+                    <div class="mgr-form-row" style="margin-top:24px;">
+                        <div class="mgr-form-group">
+                            <label>Telefon Raqam</label>
+                            <input type="text" name="site-contact_phone" class="mgr-input" value="{{ site_form.contact_phone.value|default:'' }}" placeholder="+998 71 200 00 00">
+                        </div>
+                        <div class="mgr-form-group">
+                            <label>Email Manzil</label>
+                            <input type="email" name="site-contact_email" class="mgr-input" value="{{ site_form.contact_email.value|default:'' }}" placeholder="support@meridian.uz">
+                        </div>
+                    </div>
+
+                    <div class="mgr-form-group" style="margin-top:24px;">
+                        <label>Asosiy Manzil</label>
+                        <input type="text" name="site-address" class="mgr-input" value="{{ site_form.address.value|default:'' }}" placeholder="Toshkent, O'zbekiston">
+                    </div>
+
+                    <div class="mgr-form-row" style="margin-top:24px;">
+                        <div class="mgr-form-group">
+                            <label>Instagram URL</label>
+                            <input type="text" name="site-social_instagram" class="mgr-input" value="{{ site_form.social_instagram.value|default:'' }}" placeholder="https://instagram.com/meridian">
+                        </div>
+                        <div class="mgr-form-group">
+                            <label>Telegram URL</label>
+                            <input type="text" name="site-social_telegram" class="mgr-input" value="{{ site_form.social_telegram.value|default:'' }}" placeholder="https://t.me/meridian">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HERO SECTION -->
+            <div class="mgr-card" style="background:var(--card); border-radius:24px; border:1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow:hidden;">
+                <div style="padding:24px 30px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.03);">
+                    <div style="font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text);">Bosh Banner (Hero)</div>
+                </div>
+                <div style="padding:32px;">
+                    <div class="mgr-form-group">
+                        <label>Kichik matn (Eyebrow)</label>
+                        <input type="text" name="hero-eyebrow_text" class="mgr-input" value="{{ hero_form.eyebrow_text.value|default:'' }}" placeholder="YANGI KOLLEKSIYA">
+                    </div>
+
+                    <div class="mgr-form-row" style="margin-top:24px;">
+                        <div class="mgr-form-group">
+                            <label>Sarlavha 1-qator</label>
+                            <input type="text" name="hero-title_line1" class="mgr-input" value="{{ hero_form.title_line1.value|default:'' }}" placeholder="Meros">
+                        </div>
+                        <div class="mgr-form-group">
+                            <label>Sarlavha 2-qator</label>
+                            <input type="text" name="hero-title_line2" class="mgr-input" value="{{ hero_form.title_line2.value|default:'' }}" placeholder="Vaqt Ichida">
+                        </div>
+                    </div>
+
+                    <div class="mgr-form-group" style="margin-top:24px;">
+                        <label>Tavsif (Subtitle)</label>
+                        <textarea name="hero-subtitle" class="mgr-input" rows="3" placeholder="Premium soatlar...">{{ hero_form.subtitle.value|default:'' }}</textarea>
+                    </div>
+
+                        <div style="display: flex; gap: 12px; align-items: center; margin-top: 24px; padding: 16px; background: rgba(255,255,255,0.04); border-radius: 12px; border: 1px solid var(--border);">
+                        <input type="checkbox" name="hero-is_active" id="id_hero-is_active" class="mgr-checkbox" {% if hero_form.is_active.value %}checked{% endif %}>
+                        <label for="id_hero-is_active" style="margin:0; cursor:pointer; text-transform:none; font-size:14px; color:var(--text); font-weight:600;">Bosh sahifada ko'rsatilsin</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mgr-form-side">
+            <div class="mgr-card" style="background:var(--card); border-radius:24px; border:1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.3); overflow:hidden;">
+                <div style="padding:24px 30px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.03);">
+                    <div style="font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text);">Banner Tasviri</div>
+                </div>
+                <div style="padding:32px;">
+                    {% if hero.hero_image %}
+                    <div style="margin-bottom: 24px; width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; border: 1px solid rgba(0,0,0,0.05);">
+                        <img src="{{ hero.hero_image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="premium-upload-zone" onclick="document.getElementById('id_hero-hero_image').click()">
+                        <svg viewBox="0 0 24 24" width="40" height="40" stroke="var(--accent)" stroke-width="1.5" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <div class="upload-sub">PNG, JPG (Max. 5MB)</div>
+                        <input type="file" name="hero-hero_image" id="id_hero-hero_image" accept="image/*" style="display:none;">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="mgr-btn-gold" style="width: 100%; padding: 20px; border-radius: 20px; border: none; background: linear-gradient(135deg, #937a4a 0%, #7a653d 100%); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 10px 30px rgba(147,122,74,0.3); transition: all 0.3s;">
+                O'zgarishlarni Saqlash
+            </button>
+        </div>
+    </div>
+</form>
+
+<style>
+        @keyframes borderPulse {
+            0%   { border-color: rgba(201,168,76,0.3); box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+            50%  { border-color: rgba(201,168,76,0.8); box-shadow: 0 0 20px 0 rgba(201,168,76,0.4); }
+            100% { border-color: rgba(201,168,76,0.3); box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+        }
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+        .premium-upload-zone {
+            width: 100%;
+            border: 2px dashed rgba(201,168,76,0.3);
+            border-radius: 20px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(201,168,76,0.03);
+            animation: borderPulse 3s infinite ease-in-out;
+            position: relative;
+            overflow: hidden;
+        }
+        .premium-upload-zone:hover {
+            background: rgba(201,168,76,0.08);
+            border-color: var(--accent);
+            transform: scale(1.01);
+        }
+        .premium-upload-zone svg {
+            margin-bottom: 12px;
+            filter: drop-shadow(0 4px 8px rgba(201,168,76,0.4));
+            animation: iconFloat 3s infinite ease-in-out;
+        }
+        .premium-upload-zone .upload-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+.mgr-form-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mgr-card-header {
+    padding: 24px 30px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+}
+.mgr-card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+.mgr-card-body {
+    padding: 30px;
+}
+.mgr-form-row {
+    display: flex;
+    gap: 20px;
+}
+.mgr-form-row > .mgr-form-group {
+    flex: 1;
+}
+.mgr-form-group label {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+}
+.mgr-input {
+    width: 100%;
+    border: 1px solid var(--input-border);
+    border-radius: 16px;
+    padding: 14px 20px;
+    font-size: 14px;
+    background: var(--input-bg);
+    box-shadow: none;
+    transition: all 0.3s ease;
+    outline: none;
+    font-family: inherit;
+    color: var(--text);
+}
+.mgr-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px var(--accent-glow);
+}
+.custom-upload-zone:hover {
+    border-color: var(--accent) !important;
+    background: rgba(201,168,76,0.05);
+}
+.mgr-btn-gold:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(147,122,74,0.4) !important;
+    filter: brightness(1.1);
+}
+.mgr-btn-gold:active { transform: translateY(-1px); }
+.mgr-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% include 'manager/includes/image_cropper.html' %}
+<script>
+(function() {
+    new ImageUploader('id_hero-hero_image', null);
+})();
+</script>
+{% endblock %}

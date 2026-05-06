@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MERIDIAN Manager{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Cropper.js -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* ── Core Reset ── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        svg { max-width: 100%; max-height: 100%; vertical-align: middle; flex-shrink: 0; width: 1.2em; height: 1.2em; }
+        
+        :root {
+            --sidebar-w: 280px;
+            /* ── DARK THEME ── */
+            --bg: #0d0d0d;
+            --card: #161616;
+            --card-rgb: 22, 22, 22;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #f0f0f0;
+            --text-rgb: 240, 240, 240;
+            --muted: rgba(255, 255, 255, 0.42);
+            --input-bg: #1e1e1e;
+            --input-border: rgba(255, 255, 255, 0.1);
+            --table-hover: rgba(201, 168, 76, 0.07);
+            --table-border: rgba(255, 255, 255, 0.07);
+            --topbar-bg: rgba(13, 13, 13, 0.92);
+            --nav-item-hover: rgba(255, 255, 255, 0.05);
+            --nav-item-active: rgba(201, 168, 76, 0.12);
+            /* Accent */
+            --accent: #c9a84c;
+            --accent-hover: #b8953f;
+            --accent-glow: rgba(201, 168, 76, 0.2);
+            /* Status */
+            --danger: #ff453a;
+            --success: #32d74b;
+            --warning: #ff9f0a;
+            /* Sidebar */
+            --sidebar-bg: #0a0a0a;
+            --sidebar-border: rgba(255, 255, 255, 0.07);
+            --sidebar-text: rgba(255, 255, 255, 0.85);
+            --sidebar-muted: rgba(255, 255, 255, 0.38);
+            --sidebar-section-title: rgba(255, 255, 255, 0.22);
+            --sidebar-nav-hover-bg: rgba(255, 255, 255, 0.06);
+            --sidebar-nav-active-bg: rgba(201, 168, 76, 0.14);
+            /* Misc */
+            --radius: 20px;
+            --radius-sm: 12px;
+            --font-display: 'Montserrat', sans-serif;
+            --font-stack: 'Montserrat', sans-serif;
+        }
+
+        /* ── TRACK NAVIGATION ── */
+        .track-wrapper { position: relative; width: 100%; }
+        .track-nav-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 42px; height: 42px; border-radius: 12px;
+            background: var(--card); border: 1px solid var(--border);
+            color: var(--text); display: flex; align-items: center; justify-content: center;
+            cursor: pointer; z-index: 10; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            opacity: 0; pointer-events: none;
+        }
+        .track-wrapper:hover .track-nav-btn { opacity: 1; pointer-events: auto; }
+        .track-nav-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: translateY(-50%) scale(1.05); }
+        .track-nav-btn.prev { left: -21px; }
+        .track-nav-btn.next { right: -21px; }
+        .track-nav-btn svg { width: 18px; height: 18px; }
+
+
+        body {
+            font-family: var(--font-stack);
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* ── Sidebar ── */
+        .mgr-sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--sidebar-border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 50;
+            box-shadow: 4px 0 40px rgba(0,0,0,0.4);
+        }
+
+        /* ── TAKLIF 1: Logo shimmer animatsiyasi ── */
+        @keyframes logoShimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        @keyframes subtitleExpand {
+            from { letter-spacing: 0.15em; opacity: 0.6; }
+            to   { letter-spacing: 0.28em; opacity: 1; }
+        }
+        .mgr-sidebar-logo { padding: 32px 24px; border-bottom: 1px solid var(--sidebar-border); }
+        .mgr-sidebar-logo a {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex; 
+            align-items: baseline;
+            gap: 10px;
+            letter-spacing: 0.04em;
+            transition: all 0.3s ease;
+        }
+        .mgr-sidebar-logo a .logo-text {
+            background: linear-gradient(90deg, #fff 0%, #fff 35%, #e5d28a 50%, #fff 65%, #fff 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .mgr-sidebar-logo a:hover .logo-text {
+            animation: logoShimmer 1.2s linear;
+        }
+        .mgr-sidebar-logo span.logo-sub {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0.7;
+            white-space: nowrap;
+            position: relative;
+            padding-left: 10px;
+        }
+        .mgr-sidebar-logo span.logo-sub::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1px;
+            height: 12px;
+            background: var(--sidebar-border);
+        }
+
+        /* ── TAKLIF 3: Section title stagger fade-in ── */
+        @keyframes sectionFadeIn {
+            from { opacity: 0; transform: translateX(-8px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .mgr-nav { padding: 20px 16px; flex: 1; overflow-y: auto; }
+        .mgr-nav-section { margin-bottom: 32px; }
+        .mgr-nav-section:nth-child(1) { animation: sectionFadeIn 0.4s 0.05s both ease; }
+        .mgr-nav-section:nth-child(2) { animation: sectionFadeIn 0.4s 0.15s both ease; }
+        .mgr-nav-section:nth-child(3) { animation: sectionFadeIn 0.4s 0.25s both ease; }
+        .mgr-nav-section:nth-child(4) { animation: sectionFadeIn 0.4s 0.35s both ease; }
+        .mgr-nav-section-title {
+            font-size: 9px;
+            font-weight: 800;
+            color: var(--sidebar-section-title);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            padding: 0 14px 4px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mgr-nav-section-title::before {
+            content: '';
+            display: inline-block;
+            width: 14px;
+            height: 1px;
+            background: var(--accent);
+            opacity: 0.5;
+            flex-shrink: 0;
+        }
+
+        /* ── TAKLIF 2: Nav item hover — left border slide + icon rotate ── */
+        /* ── TAKLIF 2: Nav item hover — tuzatilgan ── */
+        .mgr-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sidebar-muted);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+            margin-bottom: 2px;
+            letter-spacing: 0.01em;
+            position: relative;
+            overflow: hidden;
+            will-change: transform, background;
+        }
+        .mgr-nav-item::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 50%;
+            transform: translateY(-50%) scaleY(0);
+            width: 3px;
+            height: 18px;
+            background: var(--accent);
+            border-radius: 0 3px 3px 0;
+            transition: transform 0.2s ease;
+            pointer-events: none; /* Sichqonchaga xalaqit bermasligi uchun */
+        }
+        .mgr-nav-item:hover {
+            background: var(--sidebar-nav-hover-bg);
+            color: var(--sidebar-text);
+            transform: translateX(4px);
+        }
+        .mgr-nav-item:hover::before { transform: translateY(-50%) scaleY(1); }
+        .mgr-nav-item:hover svg {
+            transform: scale(1.1);
+            color: var(--accent);
+        }
+
+        /* ── TAKLIF 3: Active item ── */
+        .mgr-nav-item.active {
+            background: var(--sidebar-nav-active-bg) !important;
+            color: var(--accent) !important;
+            font-weight: 700;
+            border: 1px solid rgba(201,168,76,0.1);
+        }
+        .mgr-nav-item.active::before { transform: translateY(-50%) scaleY(1.2); }
+        .mgr-nav-item.active svg { color: var(--accent); transform: scale(1.1); }
+        
+        .mgr-nav-item svg { 
+            color: inherit; width: 16px; height: 16px; flex-shrink: 0; 
+            transition: transform 0.2s ease, color 0.2s; 
+        }
+
+        /* ── TAKLIF 4: User card premium ── */
+        .mgr-sidebar-footer { padding: 16px 16px 24px; border-top: 1px solid var(--sidebar-border); }
+        .mgr-sidebar-user {
+            display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+            border-radius: 14px; background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.07);
+            transition: all 0.3s ease;
+            cursor: default;
+            position: relative;
+        }
+        .mgr-sidebar-user:hover {
+            background: rgba(201,168,76,0.06);
+            border-color: rgba(201,168,76,0.2);
+            box-shadow: 0 4px 20px rgba(201,168,76,0.08);
+        }
+        .mgr-user-avatar {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: linear-gradient(135deg, #c9a84c, #e5d28a);
+            color: #000; font-size: 14px;
+            font-weight: 800; display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px rgba(201,168,76,0.3);
+            position: relative;
+        }
+        /* Online dot */
+        .mgr-user-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; right: -2px;
+            width: 10px; height: 10px;
+            background: #32d74b;
+            border-radius: 50%;
+            border: 2px solid var(--sidebar-bg);
+        }
+        .mgr-user-name { font-size: 13px; font-weight: 700; color: #ffffff; }
+        .mgr-user-role { font-size: 10px; font-weight: 700; color: var(--sidebar-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+        /* Logout button hidden until hover */
+        .mgr-logout-btn {
+            margin-left: auto;
+            opacity: 0;
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            display: flex;
+        }
+        .mgr-sidebar-user:hover .mgr-logout-btn { opacity: 1; }
+        .mgr-logout-btn:hover { color: #ff453a; background: rgba(255,69,58,0.1); }
+
+        /* ── Main Content ── */
+        .mgr-main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+        .mgr-topbar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 22px 50px; background: var(--topbar-bg); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 40;
+        }
+        .mgr-topbar-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--text); }
+        .mgr-content { padding: 40px 50px; flex: 1; }
+
+        /* ── Nav Dropdown ── */
+        .mgr-nav-dropdown {
+            position: relative;
+            margin-bottom: 2px;
+        }
+        .mgr-nav-dropdown-trigger {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sidebar-muted);
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .mgr-nav-dropdown-trigger:hover {
+            background: var(--sidebar-nav-hover-bg);
+            color: var(--sidebar-text);
+        }
+        .mgr-nav-dropdown-trigger svg:first-child { width: 16px; height: 16px; opacity: 0.8; }
+        .mgr-nav-dropdown-trigger .arrow-icon {
+            margin-left: auto;
+            width: 12px;
+            height: 12px;
+            transition: transform 0.3s ease;
+            opacity: 0.5;
+        }
+        .mgr-nav-dropdown.active .mgr-nav-dropdown-trigger {
+            color: var(--accent);
+            background: rgba(201, 168, 76, 0.05);
+        }
+        .mgr-nav-dropdown.active .arrow-icon {
+            transform: rotate(180deg);
+            opacity: 1;
+        }
+        .mgr-nav-submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            padding-left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .mgr-nav-dropdown.active .mgr-nav-submenu {
+            max-height: 200px;
+            margin-top: 4px;
+            margin-bottom: 8px;
+        }
+        .mgr-nav-subitem {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sidebar-muted);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 1px solid rgba(255,255,255,0.05);
+        }
+        .mgr-nav-subitem:hover {
+            color: var(--sidebar-text);
+            background: rgba(255,255,255,0.03);
+            border-left-color: var(--accent);
+        }
+        .mgr-nav-subitem.active {
+            color: var(--accent);
+            border-left-color: var(--accent);
+            background: rgba(201, 168, 76, 0.05);
+        }
+
+        /* ── Global Premium Upload Zone ── */
+        @keyframes borderPulse {
+            0%   { border-color: rgba(201,168,76,0.3); box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+            50%  { border-color: rgba(201,168,76,0.8); box-shadow: 0 0 20px 0 rgba(201,168,76,0.4); }
+            100% { border-color: rgba(201,168,76,0.3); box-shadow: 0 0 0 0 rgba(201,168,76,0.2); }
+        }
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50%      { transform: translateY(-8px); }
+        }
+        .premium-upload-zone {
+            width: 100%;
+            min-height: 140px;
+            border: 2px dashed rgba(201,168,76,0.3);
+            border-radius: 20px;
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(201,168,76,0.03);
+            animation: borderPulse 3s infinite ease-in-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            color: inherit;
+        }
+        .premium-upload-zone:hover {
+            background: rgba(201,168,76,0.08);
+            border-color: var(--accent);
+            transform: scale(1.01);
+        }
+        .premium-upload-zone svg {
+            width: 38px; height: 38px;
+            stroke: var(--accent);
+            filter: drop-shadow(0 4px 8px rgba(201,168,76,0.3));
+            animation: iconFloat 3s infinite ease-in-out;
+            margin-bottom: 4px;
+        }
+        .premium-upload-zone .upload-sub {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+
+        /* ── Components ── */
+        .mgr-card { 
+            background: var(--card); 
+            border: 1px solid var(--border); 
+            border-radius: var(--radius); 
+            overflow: hidden; 
+            box-shadow: 0 4px 30px rgba(0,0,0,0.4);
+        }
+        
+        .mgr-btn {
+            display: inline-flex; align-items: center; gap: 10px; padding: 12px 24px;
+            border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid transparent; transition: all 0.2s; text-decoration: none;
+        }
+        .mgr-btn-primary { background: var(--accent); color: #000; }
+        .mgr-btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        
+        .mgr-btn-secondary { background: rgba(255,255,255,0.08); color: var(--text); border-color: var(--border); }
+        .mgr-btn-secondary:hover { background: rgba(255,255,255,0.12); }
+
+        .mgr-table { width: 100%; border-collapse: collapse; }
+        .mgr-table th {
+            text-align: left; font-size: 10px; font-weight: 800; color: var(--muted);
+            text-transform: uppercase; padding: 20px 30px; border-bottom: 1px solid var(--table-border);
+        }
+        .mgr-table td { padding: 20px 30px; font-size: 14px; border-bottom: 1px solid var(--table-border); color: var(--text); }
+        .mgr-table tr:hover td { background: var(--table-hover) !important; color: var(--text) !important; }
+        /* Force all table rows hover to gold - override any inline styles */
+        tr:hover { background: rgba(201, 168, 76, 0.07) !important; }
+        tr[onmouseover]:hover td { background: rgba(201, 168, 76, 0.07) !important; }
+
+        /* ── Form Elements Global ── */
+        label { 
+            display: block; font-size: 10px; font-weight: 800; color: var(--muted); 
+            text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
+        }
+        input[type="text"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], textarea, select {
+            width: 100%; padding: 12px 18px; background: var(--input-bg) !important; 
+            border: 1px solid var(--input-border) !important; border-radius: 12px; color: var(--text) !important; font-size: 14px; 
+            font-family: var(--font-stack); outline: none; transition: all 0.2s;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent) !important; 
+            box-shadow: 0 0 0 4px var(--accent-glow) !important;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+
+        /* Tabs and Badges Global Fix */
+        .mgr-tab, .mgr-tab-link {
+            color: var(--muted) !important;
+            transition: 0.3s !important;
+        }
+        .mgr-tab.active, .mgr-tab-link.active {
+            color: var(--text) !important;
+        }
+        .mgr-badge {
+            background: var(--nav-item-hover) !important;
+            color: var(--muted) !important;
+        }
+        .mgr-tab.active .mgr-badge {
+            background: var(--text) !important;
+            color: var(--bg) !important;
+        }
+
+        /* Custom Dropdown */
+        .cdd { position: relative; display: inline-block; }
+        .cdd-trigger {
+            display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px;
+            background: var(--input-bg) !important; border: 1px solid var(--input-border) !important; border-radius: 10px;
+            font-size: 13px; font-weight: 600; color: var(--text) !important; cursor: pointer;
+        }
+        .cdd-panel {
+            display: none; position: absolute; top: calc(100% + 8px); right: 0;
+            min-width: 200px; background: var(--card) !important; border: 1px solid var(--border) !important;
+            border-radius: 14px; box-shadow: 0 15px 40px rgba(0,0,0,0.5) !important; padding: 8px; z-index: 500;
+        }
+        .cdd.open .cdd-panel { display: block; }
+        .cdd-item { padding: 10px 14px; border-radius: 10px; font-size: 13px; color: var(--muted); cursor: pointer; transition: 0.2s; text-decoration: none; display: block; }
+        .cdd-item:hover { background: var(--nav-item-hover); color: var(--text); }
+
+        /* Loader */
+        #mgr-loader {
+            position: fixed; top: 0; left: 0; width: 0; height: 3px;
+            background: var(--accent); z-index: 9999;
+        }
+
+        /* Tabs */
+        .mgr-tabs { display: flex; gap: 10px; padding: 15px 35px; border-bottom: 1px solid var(--table-border); background: var(--card); transition: all 0.3s; }
+        .mgr-tab {
+            padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+            color: var(--muted); text-decoration: none; transition: 0.2s;
+        }
+        .mgr-tab:hover { background: var(--sidebar-nav-hover-bg); color: var(--text); }
+        .mgr-tab.active { background: var(--sidebar-nav-active-bg); color: var(--accent); border: 1px solid rgba(201,168,76,0.2); }
+
+        /* Status Pills */
+        .mgr-status-pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .mgr-status-pill.status-active { background: rgba(50, 215, 75, 0.12); color: #32d74b; }
+        .mgr-status-pill.status-draft { background: rgba(255, 255, 255, 0.07); color: var(--muted); }
+        .mgr-status-pill.status-inactive { background: rgba(255, 69, 58, 0.1); color: #ff453a; }
+        .mgr-btn-icon { color: var(--accent); opacity: 0.7; transition: opacity 0.2s; display: inline-flex; }
+        .mgr-btn-icon:hover { opacity: 1; }
+
+        /* Pills */
+        .pill { display: inline-flex; align-items: center; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .pill-pending { background: rgba(255, 149, 0, 0.1); color: #ff9500; }
+        .pill-confirmed { background: rgba(52, 199, 89, 0.1); color: #34c759; }
+        .pill-active { background: rgba(52, 199, 89, 0.1); color: #34c759; }
+        .pill-cancelled { background: rgba(255, 59, 48, 0.1); color: #ff3b30; }
+
+        /* Alerts */
+        .mgr-alert { padding: 15px 20px; border-radius: 12px; font-size: 14px; margin-bottom: 10px; }
+        .mgr-alert-success { background: rgba(52, 199, 89, 0.1); color: #34c759; border: 1px solid rgba(52, 199, 89, 0.2); }
+        .mgr-alert-error { background: rgba(255, 59, 48, 0.1); color: #ff3b30; border: 1px solid rgba(255, 59, 48, 0.2); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 10px; opacity: 0.3; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* ══════════════════════════════════════════════
+           GLOBAL DARK THEME OVERRIDE
+           Forces all hardcoded white elements to dark
+        ══════════════════════════════════════════════ */
+
+        /* Override body-level white */
+        body { background: var(--bg) !important; color: var(--text) !important; }
+
+        /* All mgr-card overrides */
+        .mgr-card,
+        [style*="background: #ffffff"],
+        [style*="background: #fff"],
+        [style*="background: white"],
+        [style*="background:#fff"],
+        [style*="background:#ffffff"] {
+            background: var(--card) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+        }
+
+        /* Input fields override */
+        input[type="text"][style*="background"],
+        input[type="search"][style*="background"],
+        input[type="number"][style*="background"],
+        input[type="email"][style*="background"],
+        .mgr-input[style*="background"] {
+            background: var(--input-bg) !important;
+            border-color: var(--input-border) !important;
+            color: var(--text) !important;
+        }
+
+        /* Dropdown triggers */
+        .cdd-trigger[style*="background"],
+        button[style*="background: #fff"],
+        button[style*="background: #ffffff"] {
+            background: var(--input-bg) !important;
+            border-color: var(--input-border) !important;
+            color: var(--text) !important;
+        }
+
+        /* Table cells */
+        td[style*="background: #ffffff"],
+        td[style*="background: #fff"] {
+            background: var(--card) !important;
+            color: var(--text) !important;
+        }
+
+        /* Product image thumbnails */
+        a[style*="background: #ffffff"],
+        div[style*="background: #ffffff; overflow: hidden"],
+        div[style*="background: #fff; overflow: hidden"] {
+            background: var(--input-bg) !important;
+            border-color: var(--border) !important;
+        }
+
+        /* Form section cards */
+        .form-section,
+        [class*="card"][style*="background: #fff"],
+        [class*="card"][style*="background: white"] {
+            background: var(--card) !important;
+            border-color: var(--border) !important;
+        }
+
+        /* User/product avatar circles with white bg */
+        div[style*="border-radius: 50%; background: #fff"],
+        div[style*="border-radius:50%; background:#fff"] {
+            background: var(--input-bg) !important;
+            color: var(--text) !important;
+        }
+
+        /* Ko'rish (view) button overrides */
+        a[style*="background: #ffffff"][style*="color: #1d1d1f"] {
+            background: var(--input-bg) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+        }
+        a[style*="background: #ffffff"][style*="color: #1d1d1f"]:hover {
+            background: var(--nav-item-hover) !important;
+        }
+
+        /* Order detail white override */
+        .mgr-main body { background: var(--bg) !important; }
+
+        /* Placeholder/helper text */
+        ::placeholder { color: var(--muted) !important; opacity: 0.6; }
+
+        /* Ensure all section titles in content area are visible */
+        .mgr-content h1, .mgr-content h2, .mgr-content h3,
+        .mgr-content h4, .mgr-content h5 { color: var(--text); }
+
+        /* Fix any light-colored labels */
+        .mgr-content label { color: var(--muted); }
+
+        /* Fix storefront / category / brand form panels */
+        .form-panel, .settings-section, .upload-zone {
+            background: var(--card) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+        }
+
+        /* Dashboard stat cards override */
+        .stat-card, [class*="stat"][style*="background"] {
+            background: var(--card) !important;
+        }
+
+        /* ── HOVER ROW GOLD OVERRIDE ── 
+           Prevent any inline onmouseover from making rows white */
+        .mgr-table tbody tr:hover td,
+        table tbody tr:hover td {
+            background: rgba(201, 168, 76, 0.07) !important;
+            color: var(--text) !important;
+        }
+        /* Ko'rish / view buttons hover */
+        a[style*="border"][style*="padding: 6px"]:hover,
+        .mgr-action-btn:hover {
+            background: rgba(201, 168, 76, 0.15) !important;
+            border-color: var(--accent) !important;
+            color: var(--accent) !important;
+        }
+
+    </style>
+</head>
+<body>
+
+<aside class="mgr-sidebar">
+    <div class="mgr-sidebar-logo">
+        <a href="{% url 'home' %}" class="no-spa">
+            <span class="logo-text">MERIDIAN</span>
+            <span class="logo-sub">Manager</span>
+        </a>
+    </div>
+
+    <nav class="mgr-nav">
+        <div class="mgr-nav-section">
+            <div class="mgr-nav-section-title">Asosiy</div>
+            <a href="{% url 'manager_dashboard' %}" class="mgr-nav-item {% block nav_dashboard %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+                Dashboard
+            </a>
+            <a href="{% url 'home' %}" class="mgr-nav-item no-spa">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                Saytni Ko'rish
+            </a>
+        </div>
+
+        <div class="mgr-nav-section">
+            <div class="mgr-nav-section-title">Operatsiyalar</div>
+            <a href="{% url 'manager_order_list' %}" class="mgr-nav-item {% block nav_orders %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                Buyurtmalar
+                {% if pending_count and pending_count > 0 %}<span class="mgr-nav-badge" style="background: var(--accent); color: white; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700; margin-left: auto;">{{ pending_count }}</span>{% endif %}
+            </a>
+            <a href="{% url 'manager_product_list' %}" class="mgr-nav-item {% block nav_products %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="17" y1="3" x2="17" y2="9"></line><path d="M21 15V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11"></path><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="17 12 22 17 17 22"></polyline></svg>
+                Mahsulotlar
+            </a>
+            <a href="{% url 'manager_inventory_list' %}" class="mgr-nav-item {% block nav_inventory %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                Ombor (Zaxira)
+            </a>
+            <a href="{% url 'manager_analytics' %}" class="mgr-nav-item {% block nav_analytics %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="none"></rect></svg>
+                Tahlil & Foyda
+            </a>
+        </div>
+
+        <div class="mgr-nav-section">
+            <div class="mgr-nav-section-title">Mijozlar</div>
+            <a href="{% url 'manager_user_list' %}" class="mgr-nav-item {% block nav_users %}{% endblock %}">
+                <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                Foydalanuvchilar
+            </a>
+        </div>
+
+        <div class="mgr-nav-section">
+            <div class="mgr-nav-section-title">Sozlamalar</div>
+            <div class="mgr-nav-dropdown {% if active_nav == 'store' %}active{% endif %}" id="store-dropdown">
+                <div class="mgr-nav-dropdown-trigger" onclick="toggleDropdown('store-dropdown')">
+                    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    Sayt Builder
+                    <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </div>
+                <div class="mgr-nav-submenu">
+                    <a href="{% url 'manager_storefront' %}" class="mgr-nav-subitem {% block nav_storefront %}{% endblock %}">
+                        Bosh Sahifa
+                    </a>
+                    <a href="{% url 'manager_category_list' %}" class="mgr-nav-subitem {% block nav_categories %}{% endblock %}">
+                        Kategoriyalar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div id="mgr-loader"></div>
+
+    <div class="mgr-sidebar-footer">
+        <div class="mgr-sidebar-user">
+            <div class="mgr-user-avatar">{{ request.user.first_name|first|default:request.user.username|first|upper }}</div>
+            <div class="mgr-user-info">
+                <div class="mgr-user-name">{{ request.user.first_name|default:request.user.username }}</div>
+                <div class="mgr-user-role">
+                    {% if request.user.user_type == 'admin' or request.user.is_superuser %}Admin
+                    {% elif request.user.user_type == 'seller' %}Sotuvchi
+                    {% elif request.user.is_staff %}Xodim
+                    {% else %}Xaridor{% endif %}
+                </div>
+            </div>
+            <a href="{% url 'logout' %}" class="mgr-logout-btn" title="Chiqish">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<div class="mgr-main">
+    <div class="mgr-topbar">
+        <div class="mgr-topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+        <div class="mgr-topbar-actions" style="display:flex; align-items:center;">
+            <div id="extra-actions">{% block topbar_actions %}{% endblock %}</div>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="mgr-messages" style="padding: 16px 50px 0;">
+        {% for message in messages %}
+        <div class="mgr-alert mgr-alert-{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}success{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="mgr-content">
+        {% block content %}{% endblock %}
+        {% block extra_js %}{% endblock %}
+    </div>
+</div>
+
+<script>
+
+/**
+ * SPA Engine — MERIDIAN Manager
+ */
+function navigateTo(urlStr, isPopState = false) {
+    const contentArea = document.querySelector('.mgr-content');
+    const topbarTitle = document.querySelector('.mgr-topbar-title');
+    const topbarActions = document.querySelector('.mgr-topbar-actions');
+    const sidebarItems = document.querySelectorAll('.mgr-nav-item');
+    const loader = document.getElementById('mgr-loader');
+    
+    let url;
+    try { url = new URL(urlStr, window.location.origin); } catch(e) { return; }
+
+    if (!contentArea) { window.location.href = urlStr; return; }
+
+    if (loader) {
+        loader.style.transition = 'none';
+        loader.style.width = '0';
+        setTimeout(() => {
+            loader.style.transition = 'width 0.4s cubic-bezier(0.1, 0.7, 0.1, 1)';
+            loader.style.width = '40%';
+        }, 5);
+    }
+    contentArea.style.opacity = '0.4';
+    contentArea.style.transition = 'all 0.3s ease';
+
+    fetch(urlStr, { headers: { 'X-SPA-Request': 'true' } })
+        .then(res => {
+            if (loader) loader.style.width = '80%';
+            if (!res.ok) throw new Error('Network error');
+            if (res.redirected || (res.url && !res.url.includes('/manager/'))) {
+                window.location.href = res.url || urlStr;
+                return null;
+            }
+            return res.text();
+        })
+        .then(html => {
+            if (html === null) return;
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newContent = doc.querySelector('.mgr-content');
+            
+            if (!newContent) { window.location.href = urlStr; return; }
+
+            sidebarItems.forEach(item => {
+                const itemPath = new URL(item.href, window.location.origin).pathname;
+                item.classList.toggle('active', url.pathname === itemPath || (url.pathname.startsWith(itemPath) && itemPath !== '/manager/'));
+            });
+
+            const newTitle = doc.querySelector('.mgr-topbar-title');
+            if (newTitle && topbarTitle) topbarTitle.innerHTML = newTitle.innerHTML;
+            
+            const newActions = doc.querySelector('.mgr-topbar-actions');
+            if (newActions && topbarActions) topbarActions.innerHTML = newActions.innerHTML;
+
+            document.querySelectorAll('.cropper-modal-overlay').forEach(el => el.remove());
+
+            if (window.Chart && Chart.instances) {
+                Object.values(Chart.instances).forEach(i => { try { i.destroy(); } catch(e) {} });
+            }
+
+            contentArea.innerHTML = newContent.innerHTML;
+            
+            setTimeout(() => {
+                contentArea.querySelectorAll('script').forEach(oldScript => {
+                    const newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                    newScript.textContent = oldScript.textContent;
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+            }, 50);
+            
+            document.title = doc.title || document.title;
+            if (!isPopState) window.history.pushState(null, '', urlStr);
+            
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            if (loader) {
+                loader.style.width = '100%';
+                setTimeout(() => {
+                    loader.style.width = '0';
+                    contentArea.style.opacity = '1';
+                }, 250);
+            }
+        })
+        .catch(err => {
+            window.location.href = urlStr;
+        });
+}
+
+document.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link || !link.href) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    const url = new URL(link.href, window.location.origin);
+    if (url.origin !== window.location.origin) return; 
+    if (link.target === '_blank' || link.hasAttribute('download') || link.classList.contains('no-spa')) return;
+    e.preventDefault();
+    navigateTo(link.href);
+}, { capture: true });
+
+document.addEventListener('click', e => {
+    const trigger = e.target.closest('.cdd-trigger');
+    const dropdown = e.target.closest('.cdd');
+    if (!dropdown) {
+        document.querySelectorAll('.cdd.open').forEach(d => d.classList.remove('open'));
+    } else if (trigger) {
+        const isOpen = dropdown.classList.contains('open');
+        document.querySelectorAll('.cdd.open').forEach(d => d.classList.remove('open'));
+        if (!isOpen) dropdown.classList.add('add', 'open');
+    }
+});
+
+window.addEventListener('popstate', () => { navigateTo(window.location.href, true); });
+</script>
+
+    <script>
+        window.scrollTrack = function(btn, distance) {
+            const wrapper = btn.closest('.track-wrapper, .custom-select-container');
+            const track = wrapper ? wrapper.querySelector('.scroll-track, .cdd-menu, .custom-select-menu') : null;
+            if (track) {
+                track.scrollBy({ left: distance, behavior: 'smooth' });
+            }
+        };
+
+        // Auto-inject buttons for scrollable select menus in admin
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach(m => {
+                    m.addedNodes.forEach(node => {
+                        if (node.classList && node.classList.contains('custom-select-menu')) {
+                            const container = node.closest('.custom-select-container');
+                            if (container && !container.querySelector('.track-nav-btn')) {
+                                container.classList.add('track-wrapper');
+                                const prev = document.createElement('button');
+                                prev.className = 'track-nav-btn prev';
+                                prev.type = 'button';
+                                prev.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 18l-6-6 6-6"/></svg>';
+                                prev.onclick = function() { scrollTrack(this, -200); };
+                                
+                                const next = document.createElement('button');
+                                next.className = 'track-nav-btn next';
+                                next.type = 'button';
+                                next.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>';
+                                next.onclick = function() { scrollTrack(this, 200); };
+                                
+                                container.appendChild(prev);
+                                container.appendChild(next);
+                            }
+                        }
+                    });
+                });
+            });
+            observer.observe(document.body, { childList: true, subtree: true });
+        });
+    </script>
+    <script>
+        function toggleDropdown(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('active');
+        }
+
+        // Auto-open if sub-item is active
+        document.querySelectorAll('.mgr-nav-subitem.active').forEach(item => {
+            item.closest('.mgr-nav-dropdown').classList.add('active');
+        });
+    </script>
+</body>
+</html>

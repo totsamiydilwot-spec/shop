@@ -1,0 +1,175 @@
+{% extends 'manager/base_manager.html' %}
+
+{% block title %}{% if is_edit %}{{ brand.brand_name }}{% else %}Yangi Brend{% endif %} — MERIDIAN Manager{% endblock %}
+{% block nav_brands %}active{% endblock %}
+{% block page_title %}{% if is_edit %}Brendni tahrirlash{% else %}Yangi Brend yaratish{% endif %}{% endblock %}
+
+{% block content %}
+<a href="{% url 'manager_brand_list' %}" class="mgr-back-link">
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+    Ortga qaytish
+</a>
+
+<form method="POST" enctype="multipart/form-data" class="mgr-brand-form">
+    {% csrf_token %}
+    
+    <div class="mgr-form-grid">
+        <!-- Main Info -->
+        <div class="mgr-form-main">
+            <div class="mgr-card mgr-form-card">
+                <div class="mgr-card-header">
+                    <div class="mgr-card-title">Brend Ma'lumotlari</div>
+                </div>
+                <div class="mgr-card-body">
+                    <div class="mgr-form-group">
+                        <label for="id_brand_name">Brend Nomi <span style="color:var(--accent)">*</span></label>
+                        <input type="text" name="brand_name" id="id_brand_name" class="mgr-input {% if form.brand_name.errors %}has-error{% endif %}" value="{{ form.brand_name.value|default:'' }}" required placeholder="Masalan: Rolex, Patek Philippe">
+                        {% if form.brand_name.errors %}
+                            <div class="mgr-error-msg">{{ form.brand_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mgr-form-group">
+                        <label for="id_website_url">Veb-sayt (URL)</label>
+                        <input type="url" name="website_url" id="id_website_url" class="mgr-input {% if form.website_url.errors %}has-error{% endif %}" value="{{ form.website_url.value|default:'' }}" placeholder="https://example.com">
+                        {% if form.website_url.errors %}
+                            <div class="mgr-error-msg">{{ form.website_url.errors.0 }}</div>
+                        {% endif %}
+                        <div class="mgr-form-help">Brendning rasmiy sahifasi manzili.</div>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
+                        <input type="checkbox" name="is_active" id="id_is_active" class="mgr-checkbox" {% if form.is_active.value %}checked{% endif %}>
+                        <label for="id_is_active" style="margin:0; cursor:pointer; text-transform:none; font-size:14px; color:var(--text); font-weight:500;">Aktiv (Do'konda ko'rsatish)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar / Logo -->
+        <div class="mgr-form-side">
+            <div class="mgr-card mgr-form-card">
+                <div class="mgr-card-header">
+                    <div class="mgr-card-title">Brend Logosi</div>
+                </div>
+                <div class="mgr-card-body">
+                    <div class="mgr-form-group" style="margin:0;">
+                        {% if is_edit and brand.logo_url %}
+                        <div style="margin-bottom: 20px; width: 100%; aspect-ratio: 1/1; border-radius: 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 20px;">
+                            <img src="{{ brand.logo_url.url }}" alt="logo" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        </div>
+                        {% endif %}
+                        
+                        <div class="custom-file-wrap {% if form.logo_url.errors %}has-error{% endif %}">
+                             <input type="file" name="logo_url" id="id_logo_url" accept="image/*" class="mgr-file-input" style="display:block;">
+                        </div>
+                        {% if form.logo_url.errors %}
+                            <div class="mgr-error-msg">{{ form.logo_url.errors.0 }}</div>
+                        {% endif %}
+                        <div class="mgr-form-help" style="text-align:center;">Logotipning oq fonda yoki shaffof bo'lishi tavsiya etiladi.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mgr-card mgr-form-card" style="background: transparent; border: none; box-shadow: none;">
+                <div class="mgr-card-body" style="padding: 0;">
+                    <button type="submit" class="mgr-btn mgr-btn-primary" style="width: 100%; padding: 18px;">
+                        {% if is_edit %}Saqlash{% else %}Yaratish{% endif %}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<style>
+/* Reuse styles from product form for consistency */
+.mgr-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 32px;
+    margin-bottom: 60px;
+}
+.mgr-form-main, .mgr-form-side {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+.mgr-form-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: none;
+    border: 1px solid var(--border);
+    animation: slideUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mgr-card-header {
+    padding: 24px 30px;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.mgr-card-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+}
+.mgr-card-body {
+    padding: 30px;
+}
+.mgr-form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+}
+.mgr-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 14px;
+    background: rgba(255,255,255,0.03);
+    transition: all 0.3s ease;
+    outline: none;
+}
+.mgr-input:focus {
+    background: var(--card);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(147, 122, 74, 0.1);
+}
+.mgr-input.has-error, .custom-file-wrap.has-error {
+    border-color: #ff3b30 !important;
+    background: rgba(255,59,48,0.02);
+}
+.mgr-error-msg {
+    color: #ff3b30;
+    font-size: 11px;
+    margin-top: 6px;
+    font-weight: 600;
+}
+.mgr-checkbox {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+.mgr-form-help {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+}
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% include 'manager/includes/image_cropper.html' %}
+<script>
+(function() {
+    new ImageUploader('id_logo_url');
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% load custom_filters %}
+{% for c in credits %}
+<tr class="credit-row" data-status="{{ c.status_class }}" style="transition: background 0.15s; border-bottom: 1px solid rgba(255,255,255,0.05); {% if c.is_overdue_flag %}background: rgba(220,38,38,0.02);{% endif %}" onmouseover="this.style.background='{% if c.is_overdue_flag %}rgba(220,38,38,0.05){% else %}rgba(201,168,76,0.08){% endif %}'" onmouseout="this.style.background='{% if c.is_overdue_flag %}rgba(220,38,38,0.02){% else %}transparent{% endif %}'">
+    <td style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <a href="{% url 'manager_order_detail' c.id %}" style="font-weight: 700; color: #0071e3; font-size: 14px; text-decoration: none;">{{ c.order_number }}</a>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 600; font-size: 14px; color: #1d1d1f;">{{ c.delivery_full_name }}</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="color: #48484a; font-size: 13px; font-weight: 500;">{{ c.delivery_phone }}</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 700; color: #1d1d1f; font-size: 14px;">{{ c.total_amount_fmt }}</div>
+        <div style="font-size: 11px; color: #86868b; margin-top: 2px;">$</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 600; color: #15803d; font-size: 14px;">{{ c.paid_amount_fmt }}</div>
+        <div style="font-size: 11px; color: #86868b; margin-top: 2px;">$</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <div style="font-weight: 700; color: {% if c.is_overdue_flag %}#dc2626{% else %}#c2410c{% endif %}; font-size: 14px;">{{ c.remaining_amount_fmt }}</div>
+        <div style="font-size: 11px; color: {% if c.is_overdue_flag %}#dc2626{% else %}#c2410c{% endif %}; margin-top: 2px; opacity:0.8;">$</div>
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); color: {% if c.is_overdue_flag %}#dc2626; font-weight: 700;{% else %}#48484a; font-weight: 500;{% endif %} font-size: 13px;">
+        {{ c.due_date|date:"d.m.Y" }}
+    </td>
+    <td style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        {% if c.payment_status == 'paid' %}
+        <span class="pill" style="background: rgba(52,199,89,0.12); color: #15803d; font-weight: 600;">Yopilgan</span>
+        {% elif c.is_overdue_flag %}
+        <span class="pill" style="background: rgba(255,59,48,0.1); color: #ff3b30; font-weight: 600;">Muddat o'tgan</span>
+        {% else %}
+        <span class="pill" style="background: rgba(255,149,0,0.1); color: #ff9500; font-weight: 600;">Faol</span>
+        {% endif %}
+    </td>
+    <td style="padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: right;">
+        <a href="{% url 'manager_order_detail' c.id %}" class="mgr-btn" style="font-size: 12px; padding: 6px 14px; background: #f5f5f7; color: #1d1d1f; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; text-decoration: none;">
+            Batafsil
+            <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </a>
+    </td>
+</tr>
+{% endfor %}
+
+<tr id="dynamic-empty-state" style="display: {% if credits %}none{% else %}table-row{% endif %};">
+    <td colspan="9" style="text-align: center; padding: 60px 20px;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px;">
+            <div style="width: 56px; height: 56px; border-radius: 50%; background: #f5f5f7; display: flex; align-items: center; justify-content: center;">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            </div>
+            <div style="font-size: 15px; font-weight: 600; color: #1d1d1f;" id="empty-title">
+                {% if search_query %}Hech qanday ma'lumot topilmadi{% else %}Bu bo'limda yozuv yo'q{% endif %}
+            </div>
+            <div style="font-size: 13px; color: #86868b; max-width: 250px; line-height: 1.4;">Hozircha kiritilgan shartlar bo'yicha Nasiyalar yo'q.</div>
+        </div>
+    </td>
+</tr>

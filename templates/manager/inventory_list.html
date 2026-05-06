@@ -1,0 +1,85 @@
+{% extends 'manager/base_manager.html' %}
+{% block title %}Ombor — MERIDIAN Manager{% endblock %}
+{% block nav_inventory %}active{% endblock %}
+{% block page_title %}Zaxira Boshqaruvi{% endblock %}
+
+{% block content %}
+<!-- Search Bar -->
+<div style="margin-bottom: 24px;">
+    <form method="GET" style="position: relative;">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" stroke-width="2" fill="none" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" name="q" value="{{ search_query }}" placeholder="Mahsulot nomi, SKU yoki variant bo'yicha qidirish..." 
+               class="mgr-input"
+               style="padding-left: 50px; background: var(--input-bg); border-radius: 12px; border: 1px solid var(--input-border); width: 100%;">
+    </form>
+</div>
+
+<div class="mgr-card" style="background: var(--card); border-radius: 24px; box-shadow: 0 4px 30px rgba(0,0,0,0.3); border: 1px solid var(--border); overflow: hidden;">
+    <div style="padding: 24px 30px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.03);">
+        <div style="font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text);">Zaxira Jadvali</div>
+    </div>
+
+    <table class="mgr-table">
+        <thead>
+            <tr>
+                <th>Mahsulot / Variant</th>
+                <th>SKU</th>
+                <th>Ombor</th>
+                <th>Qoldiq</th>
+                <th>Qiymat (Summa)</th>
+                <th style="text-align: center;">Status</th>
+                <th style="text-align: right;"></th>
+            </tr>
+        </thead>
+        <tbody id="inventoryTableBody">
+            {% include 'manager/inventory_list_partial.html' %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.mgr-input { height: 48px; font-size: 14px; font-weight: 500; width: 100%; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--text); }
+.cdd-panel { top: calc(100% + 10px); }
+.mgr-table tr:hover td { background: var(--table-hover); }
+@keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#inventoryTableBody tr {
+    animation: slideUpFade 0.4s ease both;
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    const searchInput = document.querySelector('input[name="q"]');
+    if (!searchInput) return;
+    let debounceTimer;
+
+    searchInput.addEventListener('input', () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            const query = searchInput.value;
+            const url = `{% url 'manager_inventory_list' %}?q=${encodeURIComponent(query)}`;
+            
+            const tableBody = document.getElementById('inventoryTableBody');
+            if (!tableBody) return;
+            tableBody.style.opacity = '0.5';
+
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(res => res.json())
+            .then(data => {
+                tableBody.innerHTML = data.html;
+                tableBody.style.opacity = '1';
+                window.history.replaceState({}, '', url);
+            });
+        }, 400);
+    });
+})();
+</script>
+{% endblock %}

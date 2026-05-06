@@ -1,0 +1,532 @@
+<!-- reusable_cropper.html -->
+<style>
+.cropper-dropzone {
+    /* Uses global .premium-upload-zone styles via class injection */
+}
+
+.cropper-dropzone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    background: radial-gradient(ellipse at center bottom, rgba(201, 168, 76, 0.06) 0%, transparent 70%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+    opacity: 0;
+}
+
+.cropper-dropzone:hover::before,
+.cropper-dropzone.dragover::before {
+    opacity: 1;
+}
+
+.cropper-dropzone:hover, .cropper-dropzone.dragover {
+    border-color: rgba(201, 168, 76, 0.8);
+    background: rgba(201, 168, 76, 0.07);
+    transform: scale(1.01);
+    box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.1), 0 8px 32px rgba(201, 168, 76, 0.12);
+}
+
+.cropper-dz-content {
+    pointer-events: none;
+    text-align: center;
+    padding: 24px 20px;
+}
+
+.cropper-dz-icon {
+    width: 48px;
+    height: 48px;
+    color: #c9a84c;
+    margin: 0 auto 14px;
+    display: block;
+    animation: iconFloat 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(201, 168, 76, 0.4));
+}
+
+.cropper-dz-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e5d28a;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+}
+
+.cropper-dz-sub {
+    font-size: 13px;
+    color: rgba(201, 168, 76, 0.55);
+    line-height: 1.5;
+}
+
+.cropper-preview-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 5;
+    display: none;
+}
+
+.cropper-action-btns {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    display: none;
+    gap: 8px;
+    z-index: 10;
+}
+.cropper-dropzone.has-image .cropper-action-btns {
+    display: flex;
+}
+.cropper-change-btn, .cropper-delete-btn {
+    background: rgba(0,0,0,0.7);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: auto;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.cropper-change-btn {
+    background: rgba(201, 168, 76, 0.2);
+    border-color: rgba(201, 168, 76, 0.4);
+    color: #e5d28a;
+}
+.cropper-delete-btn {
+    background: rgba(255, 69, 58, 0.75);
+    border-color: rgba(255,69,58,0.5);
+}
+.cropper-change-btn:hover {
+    background: rgba(201, 168, 76, 0.4);
+    border-color: #c9a84c;
+    color: #fff;
+}
+.cropper-delete-btn:hover { background: #ff453a; }
+
+.cropper-dropzone.has-image .cropper-preview-img {
+    display: block;
+}
+.cropper-dropzone.has-image .cropper-dz-content {
+    opacity: 0;
+}
+.cropper-dropzone.has-image {
+    animation: none;
+    border-color: rgba(201, 168, 76, 0.5);
+}
+
+/* ── Modal Overlay ── */
+.cropper-modal-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.cropper-modal-overlay.active {
+    display: flex;
+    opacity: 1;
+}
+
+.mgr-image-modal {
+    background: #141414;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,168,76,0.15);
+    transform: translateY(20px) scale(0.98);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(201, 168, 76, 0.2);
+    overflow: hidden;
+    margin: auto;
+}
+
+.cropper-modal-overlay.active .mgr-image-modal {
+    transform: translateY(0) scale(1);
+}
+
+.cropper-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    background: #141414;
+    z-index: 10;
+}
+
+.cropper-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #e5d28a;
+    letter-spacing: -0.01em;
+}
+
+.cropper-close {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #a1a1a6;
+    transition: all 0.2s;
+}
+.cropper-close:hover {
+    background: rgba(255,69,58,0.2);
+    border-color: rgba(255,69,58,0.4);
+    color: #ff453a;
+}
+
+.cropper-body {
+    width: 100%;
+    height: 60vh;
+    min-height: 400px;
+    background: #000000;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.cropper-img-wrapper {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* Override cropperjs */
+.cropper-view-box, .cropper-face { border-radius: 0; }
+.cropper-bg {
+    background-image: none !important;
+    background-color: #000000 !important;
+}
+.cropper-modal-overlay .cropper-view-box {
+    outline: 2px solid #c9a84c;
+    outline-color: rgba(201, 168, 76, 0.9);
+}
+.cropper-modal-overlay .cropper-line { background-color: #c9a84c; }
+.cropper-modal-overlay .cropper-point { background-color: #c9a84c; }
+
+.cropper-footer {
+    padding: 16px 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #141414;
+    z-index: 10;
+}
+
+.cropper-footer-right { display: flex; gap: 12px; }
+.cropper-zoom-controls { display: flex; gap: 8px; }
+
+.cropper-btn-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.05);
+    color: #e5e5ea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.cropper-btn-icon:hover {
+    background: rgba(201, 168, 76, 0.15);
+    border-color: rgba(201, 168, 76, 0.4);
+    color: #e5d28a;
+}
+
+.cropper-btn-cancel {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #e5e5ea;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.cropper-btn-cancel:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+}
+
+.cropper-btn-save {
+    padding: 10px 24px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #c9a84c, #e5d28a);
+    color: #0d0d0d;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+}
+.cropper-btn-save:hover {
+    background: linear-gradient(135deg, #e5d28a, #c9a84c);
+    box-shadow: 0 4px 16px rgba(201, 168, 76, 0.4);
+    transform: translateY(-1px);
+}
+</style>
+
+<!-- Hidden UI Template to be injected into forms -->
+<template id="cropper-ui-template">
+    <div class="premium-upload-zone cropper-dropzone" id="cropper-dz">
+        <div class="cropper-dz-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            <div class="upload-sub">PNG, JPG, WEBP (Max. 5MB)</div>
+        </div>
+        <img class="cropper-preview-img" src="" alt="Preview">
+        <div class="cropper-action-btns">
+            <div class="cropper-delete-btn">O'chirish</div>
+            <div class="cropper-change-btn">O'zgartirish</div>
+        </div>
+        <!-- Actual input that gets the cropped file, will be hidden completely -->
+        <!-- The form will continue having the original input, we just inject our logic to update the original input's files array -->
+    </div>
+</template>
+
+<div class="cropper-modal-overlay" id="cropper-modal-overlay">
+    <div class="mgr-image-modal">
+        <div class="cropper-header">
+            <div class="cropper-title">Rasmni Qirqish</div>
+            <button type="button" class="cropper-close" id="cropper-modal-close">
+                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div class="cropper-body">
+            <div class="cropper-img-wrapper" id="cropper-img-wrapper">
+                <!-- dynamic image injection happens here -->
+            </div>
+        </div>
+        <div class="cropper-footer">
+            <div class="cropper-zoom-controls">
+                <button type="button" class="cropper-btn-icon" id="cropper-btn-zoom-in" title="Kattalashtirish">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                </button>
+                <button type="button" class="cropper-btn-icon" id="cropper-btn-zoom-out" title="Kichiklashtirish">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
+                </button>
+            </div>
+            <div class="cropper-footer-right">
+                <button type="button" class="cropper-btn-cancel" id="cropper-btn-cancel">Bekor qilish</button>
+                <button type="button" class="cropper-btn-cancel" id="cropper-btn-skip">Aslini saqlash</button>
+                <button type="button" class="cropper-btn-save" id="cropper-btn-save">Qirqishni qo'llash</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+if (!window.ImageUploader) {
+    window.ImageUploader = class {
+        static activeInstance = null;
+
+        constructor(fileInputId, aspectRatio = null) {
+            this.fileInput = document.getElementById(fileInputId);
+            if (!this.fileInput) return;
+            
+            this.aspectRatio = aspectRatio;
+            this.cropper = null;
+            
+            this.setupUI();
+            this.attachEvents();
+        }
+        
+        setupUI() {
+            // Prevent duplicate dropzones if re-initialized
+            const existingWidget = this.fileInput.parentNode.querySelector('.cropper-dropzone');
+            if (existingWidget) existingWidget.remove();
+
+            this.fileInput.style.display = 'none';
+            const template = document.getElementById('cropper-ui-template');
+            if (!template) return;
+            const widget = template.content.cloneNode(true);
+            this.fileInput.parentNode.insertBefore(widget, this.fileInput);
+            this.dropzone = this.fileInput.parentNode.querySelector('.cropper-dropzone');
+            this.previewImg = this.dropzone.querySelector('.cropper-preview-img');
+        }
+        
+        triggerFileInput() {
+            this.fileInput.click();
+        }
+
+        attachEvents() {
+            this.deleteBtn = this.dropzone.querySelector('.cropper-delete-btn');
+            this.changeBtn = this.dropzone.querySelector('.cropper-change-btn');
+            
+            this.fileInput.onchange = (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    this.openCropper(e.target.files[0]);
+                }
+            };
+
+            this.dropzone.addEventListener('click', () => {
+                if (this.dropzone.classList.contains('has-image')) return;
+                this.triggerFileInput();
+            });
+            
+            this.changeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.triggerFileInput();
+            });
+            
+            this.deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const dt = new DataTransfer();
+                this.fileInput.files = dt.files;
+                this.previewImg.src = '';
+                this.dropzone.classList.remove('has-image');
+                const formGroup = this.fileInput.closest('.mgr-form-group');
+                if (formGroup) {
+                    const clearCheck = formGroup.querySelector(`input[name="${this.fileInput.name}-clear"]`);
+                    if (clearCheck) clearCheck.checked = true;
+                }
+            });
+            
+            this.dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                this.dropzone.classList.add('dragover');
+            });
+            this.dropzone.addEventListener('dragleave', () => this.dropzone.classList.remove('dragover'));
+            this.dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                this.dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+                    this.openCropper(e.dataTransfer.files[0]);
+                }
+            });
+            
+            this.modal = document.getElementById('cropper-modal-overlay');
+            if (this.modal && this.modal.parentNode !== document.body) {
+                document.body.appendChild(this.modal);
+                this.setupModalButtons();
+            }
+            this.imageWrapper = document.getElementById('cropper-img-wrapper');
+        }
+
+        setupModalButtons() {
+            const closeBtn = document.getElementById('cropper-modal-close');
+            const cancelBtn = document.getElementById('cropper-btn-cancel');
+            const saveBtn = document.getElementById('cropper-btn-save');
+            const skipBtn = document.getElementById('cropper-btn-skip');
+            const zoomIn = document.getElementById('cropper-btn-zoom-in');
+            const zoomOut = document.getElementById('cropper-btn-zoom-out');
+
+            if (closeBtn) closeBtn.onclick = () => window.ImageUploader.activeInstance?.closeModal();
+            if (cancelBtn) cancelBtn.onclick = () => window.ImageUploader.activeInstance?.closeModal();
+            if (saveBtn) saveBtn.onclick = () => window.ImageUploader.activeInstance?.handleCropSave();
+            if (skipBtn) skipBtn.onclick = () => window.ImageUploader.activeInstance?.handleCropSkip();
+            if (zoomIn) zoomIn.onclick = () => window.ImageUploader.activeInstance?.cropper?.zoom(0.1);
+            if (zoomOut) zoomOut.onclick = () => window.ImageUploader.activeInstance?.cropper?.zoom(-0.1);
+        }
+        
+        openCropper(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Faqat rasmlarni yuklash mumkin.');
+                return;
+            }
+            window.ImageUploader.activeInstance = this;
+            this.activeFileName = file.name || 'image.jpg';
+            this.activeFileType = file.type || 'image/jpeg';
+            this.activeOriginalFile = file;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (!this.modal) this.modal = document.getElementById('cropper-modal-overlay');
+                if (!this.modal) return;
+                
+                this.modal.classList.add('active');
+                if (this.cropper) this.cropper.destroy();
+                
+                const wrapper = document.getElementById('cropper-img-wrapper');
+                if (!wrapper) return;
+                wrapper.innerHTML = '';
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                img.style.maxWidth = '100%';
+                img.style.maxHeight = '100%';
+                wrapper.appendChild(img);
+                
+                setTimeout(() => {
+                    this.cropper = new Cropper(img, {
+                        aspectRatio: this.aspectRatio,
+                        viewMode: 1, 
+                        dragMode: 'move',
+                        autoCropArea: 0.9,
+                        restore: false,
+                        guides: true,
+                        center: true,
+                        highlight: false,
+                        cropBoxMovable: true,
+                        cropBoxResizable: true,
+                        toggleDragModeOnDblclick: false,
+                        background: false,
+                    });
+                }, 100);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        closeModal() {
+            if (this.modal) this.modal.classList.remove('active');
+            if (this.cropper) {
+                this.cropper.destroy();
+                this.cropper = null;
+            }
+            window.ImageUploader.activeInstance = null;
+        }
+
+        handleCropSkip() {
+            if (!this.activeOriginalFile) return;
+            const dt = new DataTransfer();
+            dt.items.add(this.activeOriginalFile);
+            this.fileInput.files = dt.files;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.previewImg.src = e.target.result;
+                this.dropzone.classList.add('has-image');
+                this.closeModal();
+            };
+            reader.readAsDataURL(this.activeOriginalFile);
+        }
+        
+        handleCropSave() {
+            if (!this.cropper) return;
+            const canvas = this.cropper.getCroppedCanvas({ maxWidth: 1200, maxHeight: 1200, fillColor: '#fff' });
+            canvas.toBlob((blob) => {
+                const file = new File([blob], this.activeFileName, { type: this.activeFileType });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                this.fileInput.files = dt.files;
+                this.previewImg.src = canvas.toDataURL(this.activeFileType);
+                this.dropzone.classList.add('has-image');
+                this.closeModal();
+            }, this.activeFileType, 0.9);
+        }
+    }
+}
+</script>

@@ -1,0 +1,655 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block title %}Buyurtma #{{ order.order_number }} — MERIDIAN{% endblock %}
+
+{% block content %}
+<div class="meridian-order-detail-page">
+
+    <!-- Back nav -->
+    <div class="order-detail-nav">
+        <a href="{% url 'order_list' %}" class="back-link">
+            <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            Buyurtmalarga qaytish
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="order-detail-header" style="align-items: center;">
+        <div>
+            <h1 style="display: flex; align-items: center; gap: 14px;">Buyurtma #{{ order.order_number }}
+                <div class="order-status-pill order-status-{{ order.order_status }}" style="font-size:13px; padding:6px 14px; font-weight: 600; letter-spacing: 0;">
+                    {{ order.get_order_status_display }}
+                </div>
+            </h1>
+            <p style="margin: 0; font-size: 15px; color: #6e6e73; font-weight: 500;">{{ order.created_at|date:"d F Y, H:i" }}</p>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+            <button type="button" style="background: white; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #1d1d1f; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;" onmouseover="this.style.background='#f5f5f7'" onmouseout="this.style.background='white'" onclick="openReceipt()">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                Chekni ko'rish
+            </button>
+            <a href="{% url 'order_receipt_print' order.id %}?auto_print=1" target="_blank" style="background: #0071e3; border: none; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: white; cursor: pointer; display: flex; align-items: center; gap: 8px; text-decoration: none; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                PDF yuklab olish
+            </a>
+            <a href="{% url 'help_page' %}" style="background: white; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #1d1d1f; cursor: pointer; display: flex; align-items: center; gap: 8px; text-decoration: none; transition: all 0.2s;" onmouseover="this.style.background='#f5f5f7'" onmouseout="this.style.background='white'">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                Yordam
+            </a>
+            {% if order.order_status == 'pending' %}
+            <button type="button" id="cancel-order-btn" style="background: #fff1f0; border: none; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 600; color: #ff3b30; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;" onmouseover="this.style.background='#ffe3e0'" onmouseout="this.style.background='#fff1f0'">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                Bekor qilish
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Progress Tracker -->
+    {% if order.order_status == 'cancelled' %}
+    <div style="display: flex; align-items: flex-start; gap: 16px; background: rgba(255,59,48,0.08); border: 1px solid rgba(255,59,48,0.2); border-radius: 20px; padding: 24px 32px; margin-bottom: 48px;">
+        <div style="width: 48px; height: 48px; border-radius: 24px; background: #ff3b30; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px;">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </div>
+        <div>
+            <h3 style="margin: 0 0 6px; color: #ff3b30; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">Buyurtma bekor qilingan</h3>
+            {% if order.cancellation_reason %}
+            <p style="margin: 0 0 4px; color: rgba(255,59,48,0.8); font-size: 15px;">Ushbu xarid bekor qilingan va unga ishlov berilmaydi.</p>
+            <div style="margin-top: 10px; padding: 10px 14px; background: rgba(255,59,48,0.1); border-radius: 10px; border-left: 3px solid #ff3b30;">
+                <span style="font-size: 12px; font-weight: 700; color: rgba(255,59,48,0.6); text-transform: uppercase; letter-spacing: 0.05em;">Bekor qilish sababi:</span>
+                <p style="margin: 4px 0 0; color: rgba(255,255,255,0.8); font-size: 14px; font-style: italic;">"{{ order.cancellation_reason }}"</p>
+            </div>
+            {% if order.cancelled_at %}
+            <p style="margin: 8px 0 0; font-size: 12px; color: rgba(255,59,48,0.5);">{{ order.cancelled_at|date:"d F Y, H:i" }} da bekor qilindi</p>
+            {% endif %}
+            {% else %}
+            <p style="margin: 0; color: rgba(255,59,48,0.8); font-size: 15px;">Ushbu xarid bekor qilingan va unga ishlov berilmaydi.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% elif order.order_status == 'refunded' %}
+    <div style="display: flex; align-items: center; gap: 16px; background: #f5f5f7; border: 1px solid rgba(0,0,0,0.1); border-radius: 20px; padding: 24px 32px; margin-bottom: 48px;">
+        <div style="width: 48px; height: 48px; border-radius: 24px; background: #86868b; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+        </div>
+        <div>
+            <h3 style="margin: 0 0 6px; color: #1d1d1f; font-size: 18px; font-weight: 600; letter-spacing: -0.01em;">Puli qaytarilgan</h3>
+            <p style="margin: 0; color: #6e6e73; font-size: 15px;">Buyurtma bekor qilingan va to'lov sizga to'liq qaytarilgan.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="order-tracker-glass">
+        {% with status=order.order_status %}
+        
+        <!-- Step 1: Pending (Qabul qilindi) -->
+        <div class="tg-step {% if status == 'pending' or status == 'confirmed' or status == 'processing' or status == 'shipped' or status == 'delivered' %}done{% endif %}">
+            <div class="tg-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg></div>
+            <div class="tg-text">Qabul qilindi</div>
+            <div class="tg-time">{{ order.created_at|date:"d-M, H:i" }}</div>
+        </div>
+        <div class="tg-line {% if status == 'confirmed' or status == 'processing' or status == 'shipped' or status == 'delivered' %}active{% endif %}"></div>
+        
+        <!-- Step 2: Confirmed (Tasdiqlandi) -->
+        <div class="tg-step {% if status == 'confirmed' or status == 'processing' or status == 'shipped' or status == 'delivered' %}done{% endif %}">
+            <div class="tg-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></div>
+            <div class="tg-text">Tasdiqlandi</div>
+            <div class="tg-time">{% if order.confirmed_at %}{{ order.confirmed_at|date:"d-M, H:i" }}{% endif %}</div>
+        </div>
+        <div class="tg-line {% if status == 'processing' or status == 'shipped' or status == 'delivered' %}active{% endif %}"></div>
+        
+        <!-- Step 3: Processing (Tayyorlanmoqda) -->
+        <div class="tg-step {% if status == 'processing' or status == 'shipped' or status == 'delivered' %}done{% endif %}">
+            <div class="tg-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg></div>
+            <div class="tg-text">Tayyorlanmoqda</div>
+            <div class="tg-time">{% if order.processing_at %}{{ order.processing_at|date:"d-M, H:i" }}{% endif %}</div>
+        </div>
+        <div class="tg-line {% if status == 'shipped' or status == 'delivered' %}active{% endif %}"></div>
+        
+        <!-- Step 4: Shipped (Yo'lda/Yetkazilmoqda) -->
+        <div class="tg-step {% if status == 'shipped' or status == 'delivered' %}done{% endif %}">
+            <div class="tg-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg></div>
+            <div class="tg-text">Yo'lda</div>
+            <div class="tg-time">{% if order.shipped_at %}{{ order.shipped_at|date:"d-M, H:i" }}{% endif %}</div>
+        </div>
+        <div class="tg-line {% if status == 'delivered' %}active{% endif %}"></div>
+        
+        <!-- Step 5: Delivered (Yetkazib berildi) -->
+        <div class="tg-step {% if status == 'delivered' %}done{% endif %}">
+            <div class="tg-icon"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
+            <div class="tg-text">Yetkazildi</div>
+            <div class="tg-time">{% if order.delivered_at %}{{ order.delivered_at|date:"d-M, H:i" }}{% endif %}</div>
+        </div>
+        
+        {% endwith %}
+    </div>
+    {% endif %}
+
+    <div class="order-detail-layout">
+
+        <!-- Left: Items -->
+        <div class="order-detail-main">
+            <div class="order-items-card">
+                <h3 class="order-items-title">Buyurtma tarkibi</h3>
+                {% for item in order.items.all %}
+                <div class="order-detail-item {% if not forloop.last %}has-border{% endif %}">
+                    <div class="order-detail-thumb">
+                        {% if item.product and item.product.images.first %}
+                            <img src="{{ item.product.images.first.image_url.url }}" alt="{{ item.product.product_name }}">
+                        {% else %}
+                            <div class="premium-placeholder-micro">M</div>
+                        {% endif %}
+                    </div>
+                    <div class="order-detail-item-info">
+                        <strong>
+                            {% if item.product %}
+                                <a href="{% url 'product_detail' item.product.slug %}" style="color: #1d1d1f; text-decoration: none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">{{ item.product.product_name }}</a>
+                            {% else %}Mahsulot mavjud emas{% endif %}
+                        </strong>
+                        {% if item.variant %}<span class="item-variant">{{ item.variant.variant_name }}</span>{% endif %}
+                        <span class="item-qty-note">{{ item.quantity }} dona × {{ item.unit_price|floatformat:0|intcomma }} $</span>
+                    </div>
+                    <div class="order-detail-item-total">{{ item.subtotal|floatformat:0|intcomma }} $</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Right: Summary -->
+        <aside class="order-detail-aside">
+
+            <!-- Delivery Address -->
+            <div class="order-info-card" style="margin-bottom: 16px;">
+                <h3>Topshirish manzili</h3>
+                {% if order.delivery_street %}
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                    <div style="width: 36px; height: 36px; border-radius: 18px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff;">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600; font-size: 15px; color: #fff; margin-bottom: 4px;">{{ order.delivery_full_name }}</div>
+                        <div style="font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.5; margin-bottom: 4px;">{{ order.delivery_street }}, {{ order.delivery_city }}{% if order.delivery_region %}, {{ order.delivery_region }}{% endif %}</div>
+                        {% if order.delivery_phone %}
+                        <div style="font-size: 14px; color: #fff; font-weight: 500;">{{ order.delivery_phone }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% else %}
+                <div style="color: #6e6e73; font-size: 14px;">Kiritilmagan</div>
+                {% endif %}
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="order-info-card">
+                <h3>To'lov ma'lumoti</h3>
+                <div class="info-row">
+                    <span>Holat</span>
+                    <span class="order-payment-status payment-{{ order.payment_status }}">{{ order.get_payment_status_display }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Usul</span>
+                    <span>
+                        {% if order.payment_method == 'cash' %}
+                            <span style="display:inline-flex; align-items:center; gap:5px;">
+                                <svg viewBox="0 0 24 24" width="13" height="13" stroke="#fff" stroke-width="1.75" fill="none"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg>
+                                Naqd
+                            </span>
+                        {% elif order.payment_method == 'card' %}
+                            <span style="display:inline-flex; align-items:center; gap:5px;">
+                                <svg viewBox="0 0 24 24" width="13" height="13" stroke="#fff" stroke-width="1.75" fill="none"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                                Karta
+                            </span>
+                        {% elif order.payment_method == 'transfer' %}
+                            <span style="display:inline-flex; align-items:center; gap:5px;">
+                                <svg viewBox="0 0 24 24" width="13" height="13" stroke="#fff" stroke-width="1.75" fill="none"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path></svg>
+                                O'tkazma
+                            </span>
+                        {% else %}
+                            {{ order.payment_method|default:"—" }}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span>Yetkazib berish</span>
+                    <span style="color:#1d7f4f; font-weight:500;">Bepul</span>
+                </div>
+                <div class="info-row info-total">
+                    <span>Jami</span>
+                    <span style="color:var(--brand-blue); font-size: 20px;">{{ order.total_amount|floatformat:0|intcomma }} $</span>
+                </div>
+            </div>
+
+            <!-- Order Info -->
+            <div class="order-info-card" style="margin-top:16px;">
+                <h3>Buyurtma ma'lumoti</h3>
+                <div class="info-row">
+                    <span>Buyurtma raqami</span>
+                    <span style="font-weight:600;">#{{ order.order_number }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Sana</span>
+                    <span>{{ order.created_at|date:"d.m.Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span>Vaqt</span>
+                    <span>{{ order.created_at|date:"H:i" }}</span>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+<style>
+.meridian-order-detail-page { max-width: 1100px; margin: 0 auto; padding: 40px 24px 100px; position: relative; z-index: 10; }
+.order-detail-nav { margin-bottom: 30px; }
+.back-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(255,255,255,0.5); text-decoration: none; transition: color 0.2s; }
+.back-link:hover { color: #fff; }
+.order-detail-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; flex-wrap: wrap; gap: 16px; color: #fff; }
+.order-detail-header h1 { font-size: 36px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
+.order-detail-header p { color: rgba(255,255,255,0.5); font-size: 15px; }
+.order-tracker-glass { 
+    display: flex; 
+    align-items: center; 
+    background: rgba(255,255,255,0.03); 
+    border: 1px solid rgba(255,255,255,0.08); 
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2); 
+    border-radius: 24px; 
+    padding: 30px 40px; 
+    margin-bottom: 48px; 
+    backdrop-filter: blur(20px); 
+    -webkit-backdrop-filter: blur(20px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 0;
+}
+.order-tracker-glass::-webkit-scrollbar { display: none; }
+
+.tg-step { 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 12px; 
+    flex-shrink: 0; 
+    position: relative; 
+    z-index: 2; 
+    width: 100px; 
+}
+.tg-icon { width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: rgba(255,255,255,0.3); display: flex; align-items: center; justify-content: center; transition: all .4s cubic-bezier(.16,1,.3,1); }
+.tg-step.done .tg-icon { background: var(--brand-blue); border-color: var(--brand-blue); color: white; box-shadow: 0 4px 12px rgba(0,113,227,0.3); }
+.tg-text { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.4); white-space: nowrap; transition: color .3s; }
+.tg-step.done .tg-text { color: #fff; font-weight: 600; }
+.tg-time { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: -6px; font-weight: 500; }
+.tg-step.done .tg-time { color: rgba(255,255,255,0.6); }
+.tg-line { flex: 1; height: 3px; background: rgba(255,255,255,0.05); min-width: 40px; flex-shrink: 0; margin-bottom: 24px; position: relative; z-index: 1; border-radius: 2px; overflow: hidden; }
+.tg-line::after { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 0%; background: var(--brand-blue); transition: width .6s cubic-bezier(.16,1,.3,1); }
+.tg-line.active::after { width: 100%; }
+.order-detail-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .order-detail-layout { grid-template-columns: 1fr; } .order-detail-header h1 { font-size: 26px; } }
+.order-items-card { 
+    background: rgba(255,255,255,0.03); 
+    border: 1px solid rgba(255,255,255,0.08); 
+    border-radius: 24px; 
+    overflow: hidden; 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+.order-items-title { font-size: 16px; font-weight: 600; padding: 22px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); margin: 0; color: #fff; }
+.order-detail-item { display: flex; align-items: center; gap: 16px; padding: 18px 24px; }
+.order-detail-item.has-border { border-bottom: 1px solid rgba(255,255,255,0.05); }
+.order-detail-thumb { width: 60px; height: 60px; border-radius: 12px; background: rgba(255,255,255,0.05); overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; color: rgba(255,255,255,0.1); }
+.order-detail-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.order-detail-item-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.order-detail-item-info strong a { color: #fff !important; }
+.item-variant, .item-qty-note { font-size: 13px; color: rgba(255,255,255,0.5); }
+.order-detail-item-total { font-size: 16px; font-weight: 600; white-space: nowrap; color: #fff; }
+.order-info-card { 
+    background: rgba(255,255,255,0.03); 
+    border: 1px solid rgba(255,255,255,0.08); 
+    border-radius: 24px; 
+    padding: 22px 24px; 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+.order-info-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); color: #fff; }
+.info-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.04); color: #fff; }
+.info-row:last-child { border-bottom: none; }
+.info-row > span:first-child { color: rgba(255,255,255,0.5); }
+.info-total { font-size: 16px; font-weight: 600; padding-top: 14px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.1) !important; }
+.order-status-pill { font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 999px; }
+.order-status-pending    { background: rgba(255,149,0,0.15); color: #ff9500; }
+.order-status-confirmed  { background: rgba(52,199,89,0.15); color: #34c759; }
+.order-status-processing { background: rgba(0,113,227,0.15); color: #0071e3; }
+.order-status-shipped    { background: rgba(175,82,222,0.15); color: #af52de; }
+.order-status-delivered  { background: rgba(52,199,89,0.15); color: #34c759; }
+.order-status-cancelled  { background: rgba(255,59,48,0.15); color: #ff3b30; }
+.order-status-refunded   { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.6); }
+.order-payment-status { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
+.payment-paid     { background: rgba(52,199,89,0.1); color: #34c759; }
+.payment-pending  { background: rgba(255,149,0,0.1); color: #ff9500; }
+.payment-failed   { background: rgba(255,59,48,0.1); color: #ff3b30; }
+.payment-refunded { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.4); }
+
+.premium-placeholder-micro {
+    width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.15); font-size: 20px; font-weight: 800;
+}
+</style>
+
+{% endblock content %}
+
+{% block floating_cart %}
+<!-- ══════════════ RECEIPT MODAL ══════════════ -->
+<div id="receipt-modal" style="
+    display:none; position:fixed; inset:0; z-index:99998;
+    background:rgba(0,0,0,0.5); backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    align-items:center; justify-content:center; padding:20px;
+    opacity:0; transition:opacity 0.2s;
+" onclick="closeReceiptIfOutside(event)">
+    <div style="
+        background:white; border-radius:24px;
+        max-width:480px; width:100%; max-height:90vh;
+        overflow-y:auto; position:relative;
+        box-shadow:0 32px 80px rgba(0,0,0,0.25);
+    " id="receipt-box">
+
+        <!-- Modal Header -->
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:24px 28px 0;">
+            <span style="font-size:13px; font-weight:600; color:#86868b; letter-spacing:0.04em; text-transform:uppercase;">Xarid cheki</span>
+            <div style="display:flex; gap:10px;">
+                <button onclick="printReceipt()" style="
+                    display:inline-flex; align-items:center; gap:6px;
+                    background:#1d1d1f; color:white; border:none;
+                    border-radius:10px; padding:8px 16px;
+                    font-size:13px; font-weight:600; cursor:pointer;
+                    transition:opacity 0.2s;
+                " onmouseover="this.style.opacity='0.85'" onmouseout="this.style.opacity='1'">
+                    <svg viewBox="0 0 24 24" width="14" height="14" stroke="white" stroke-width="2" fill="none"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    Chop etish
+                </button>
+                <button onclick="closeReceipt()" style="
+                    width:32px; height:32px; border-radius:50%;
+                    background:#f5f5f7; border:none; cursor:pointer;
+                    font-size:18px; color:#86868b; display:flex;
+                    align-items:center; justify-content:center;
+                ">✕</button>
+            </div>
+        </div>
+
+        <!-- Receipt Content -->
+        <div id="printable-receipt" style="padding:24px 28px 32px;">
+
+            <!-- Brand -->
+            <div style="text-align:center; margin-bottom:28px; padding-bottom:24px; border-bottom:1px dashed rgba(0,0,0,0.12);">
+                <div style="font-size:28px; font-weight:700; letter-spacing:-0.03em; color:#1d1d1f; margin-bottom:4px;">MERIDIAN</div>
+                <div style="font-size:12px; color:#86868b;">meridian.uz &bull; support@meridian.uz</div>
+                <div style="font-size:12px; color:#86868b; margin-top:2px;">Toshkent, O'zbekiston</div>
+            </div>
+
+            <!-- Order Meta -->
+            <div style="margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span style="font-size:13px; color:#86868b;">Buyurtma raqami</span>
+                    <span style="font-size:13px; font-weight:700; color:#1d1d1f;">#{{ order.order_number }}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <span style="font-size:13px; color:#86868b;">Sana</span>
+                    <span style="font-size:13px; color:#1d1d1f;">{{ order.created_at|date:"d.m.Y, H:i" }}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between;">
+                    <span style="font-size:13px; color:#86868b;">Holat</span>
+                    <span style="font-size:13px; font-weight:600; color:#15803d;">{{ order.get_order_status_display }}</span>
+                </div>
+            </div>
+
+            <!-- Items -->
+            <div style="border-top:1px dashed rgba(0,0,0,0.12); padding-top:20px; margin-bottom:20px;">
+                <div style="font-size:12px; font-weight:700; color:#86868b; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px;">Mahsulotlar</div>
+                {% for item in order.items.all %}
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                    <div style="flex:1;">
+                        <div style="font-size:14px; font-weight:500; color:#1d1d1f;">{% if item.product %}{{ item.product.product_name }}{% else %}Mahsulot{% endif %}</div>
+                        <div style="font-size:12px; color:#86868b; margin-top:2px;">{{ item.quantity }} dona &times; {{ item.unit_price|floatformat:0|intcomma }} $</div>
+                    </div>
+                    <div style="font-size:14px; font-weight:700; color:#1d1d1f; white-space:nowrap; padding-left:16px;">{{ item.subtotal|floatformat:0|intcomma }} $</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Totals -->
+            <div style="border-top:1px dashed rgba(0,0,0,0.12); padding-top:16px; margin-bottom:24px;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="font-size:13px; color:#86868b;">Yetkazib berish</span>
+                    <span style="font-size:13px; color:#15803d; font-weight:500;">Bepul</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:2px solid #1d1d1f; padding-top:14px; margin-top:4px;">
+                    <span style="font-size:16px; font-weight:700; color:#1d1d1f;">Jami to'lov</span>
+                    <span style="font-size:20px; font-weight:700; color:#1d1d1f;">{{ order.total_amount|floatformat:0|intcomma }} $</span>
+                </div>
+            </div>
+
+            <!-- Delivery -->
+            {% if order.delivery_street %}
+            <div style="background:#f5f5f7; border-radius:12px; padding:14px 16px; margin-bottom:20px;">
+                <div style="font-size:12px; font-weight:700; color:#86868b; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px;">Yetkazish manzili</div>
+                <div style="font-size:13px; color:#1d1d1f; font-weight:500;">{{ order.delivery_full_name }}</div>
+                <div style="font-size:13px; color:#6e6e73; margin-top:2px;">{{ order.delivery_street }}, {{ order.delivery_city }}</div>
+                {% if order.delivery_phone %}<div style="font-size:13px; color:#6e6e73;">{{ order.delivery_phone }}</div>{% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Footer -->
+            <div style="text-align:center; border-top:1px dashed rgba(0,0,0,0.12); padding-top:20px;">
+                <div style="font-size:12px; color:#86868b; line-height:1.6;">Xarid uchun rahmat! 🙏<br>Savol yoki muammo bo'lsa: support@meridian.uz</div>
+                <div style="margin-top:10px; font-size:10px; color:#bfbfbf;">{{ order.created_at|date:"d.m.Y" }} &bull; #{{ order.order_number }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ══════════════ CANCELLATION REASON MODAL ══════════════ -->
+{% if order.order_status == 'pending' %}
+<div id="cancel-modal" style="
+    display:none; position:fixed; inset:0; z-index:99999;
+    background:rgba(0,0,0,0.6); backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    align-items:center; justify-content:center; padding:20px;
+    opacity:0; transition:opacity 0.2s;
+">
+    <div style="
+        background: linear-gradient(135deg, rgba(30,30,30,0.95) 0%, rgba(20,20,20,0.98) 100%);
+        border: 1px solid rgba(255,59,48,0.3);
+        border-radius: 28px;
+        max-width: 480px; width: 100%;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05);
+        padding: 32px;
+        animation: modalSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    ">
+        <!-- Header -->
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:24px;">
+            <div style="width:44px; height:44px; border-radius:22px; background:rgba(255,59,48,0.15); border:1px solid rgba(255,59,48,0.3); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#ff3b30" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            </div>
+            <div>
+                <h3 style="margin:0; font-size:18px; font-weight:700; color:#fff; letter-spacing:-0.01em;">Buyurtmani bekor qilish</h3>
+                <p style="margin:4px 0 0; font-size:13px; color:rgba(255,255,255,0.4);">#{{ order.order_number }}</p>
+            </div>
+            <button onclick="closeCancelModal()" style="margin-left:auto; width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); cursor:pointer; color:rgba(255,255,255,0.5); font-size:16px; display:flex; align-items:center; justify-content:center; transition:all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='rgba(255,255,255,0.06)'">✕</button>
+        </div>
+
+        <form id="cancel-form" onsubmit="event.preventDefault(); submitCancelOrder();">
+            {% csrf_token %}
+
+            <!-- Reason Select -->
+            <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:12px; font-weight:700; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Bekor qilish sababi <span style="color:#ff3b30;">*</span>
+                </label>
+                <select id="cancel-reason-select" style="
+                    width:100%; padding:14px 16px; border-radius:14px;
+                    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1);
+                    color:#fff; font-size:15px; outline:none; cursor:pointer;
+                    transition:border-color 0.2s;
+                " onfocus="this.style.borderColor='rgba(255,59,48,0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'">
+                    <option value="" style="background:#1a1a1a;">— Sababni tanlang —</option>
+                    <option value="Fikrini o'zgartirdim" style="background:#1a1a1a;">Fikrini o'zgartirdim</option>
+                    <option value="Boshqa joyda arzonroq topdim" style="background:#1a1a1a;">Boshqa joyda arzonroq topdim</option>
+                    <option value="Noto'g'ri mahsulot tanladim" style="background:#1a1a1a;">Noto'g'ri mahsulot tanladim</option>
+                    <option value="Yetkazish muddati juda uzoq" style="background:#1a1a1a;">Yetkazish muddati juda uzoq</option>
+                    <option value="Boshqa sabab" style="background:#1a1a1a;">Boshqa sabab</option>
+                </select>
+            </div>
+
+            <!-- Comment -->
+            <div style="margin-bottom:20px;">
+                <label style="display:block; font-size:12px; font-weight:700; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">
+                    Qo'shimcha izoh <span style="color:rgba(255,255,255,0.3); font-weight:400;">(ixtiyoriy)</span>
+                </label>
+                <textarea id="cancel-reason-comment" rows="3" placeholder="Batafsil izoh yozing..." style="
+                    width:100%; padding:14px 16px; border-radius:14px;
+                    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1);
+                    color:#fff; font-size:14px; outline:none; resize:none;
+                    transition:border-color 0.2s; box-sizing:border-box;
+                " onfocus="this.style.borderColor='rgba(255,59,48,0.5)'" onblur="this.style.borderColor='rgba(255,255,255,0.1)'"></textarea>
+            </div>
+
+            <!-- Error -->
+            <div id="cancel-modal-error" style="display:none; background:rgba(255,59,48,0.1); border:1px solid rgba(255,59,48,0.3); border-radius:10px; padding:10px 14px; color:#ff3b30; font-size:13px; margin-bottom:16px;"></div>
+
+            <!-- Actions -->
+            <div style="display:flex; gap:12px;">
+                <button type="button" onclick="closeCancelModal()" style="
+                    flex:1; height:48px; border-radius:14px;
+                    background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+                    color:rgba(255,255,255,0.7); font-size:15px; font-weight:600; cursor:pointer;
+                    transition:all 0.2s;
+                " onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">Bekor</button>
+                <button id="cancel-submit-btn" type="submit" style="
+                    flex:2; height:48px; border-radius:14px;
+                    background:linear-gradient(135deg, #ff3b30, #c0392b);
+                    border:none; color:#fff; font-size:15px; font-weight:700;
+                    cursor:pointer; transition:all 0.2s;
+                    box-shadow: 0 4px 16px rgba(255,59,48,0.3);
+                " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 24px rgba(255,59,48,0.4)'" onmouseout="this.style.transform='none'; this.style.boxShadow='0 4px 16px rgba(255,59,48,0.3)'">
+                    Bekor qilishni tasdiqlash
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<style>
+@keyframes modalSlideIn {
+    from { opacity:0; transform: scale(0.95) translateY(20px); }
+    to { opacity:1; transform: scale(1) translateY(0); }
+}
+</style>
+{% endif %}
+
+<script>
+// ── CANCEL ORDER MODAL ──
+const cancelBtn = document.getElementById('cancel-order-btn');
+const cancelModal = document.getElementById('cancel-modal');
+
+if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+        cancelModal.style.display = 'flex';
+        setTimeout(() => cancelModal.style.opacity = '1', 10);
+        document.body.style.overflow = 'hidden';
+    });
+}
+
+function closeCancelModal() {
+    cancelModal.style.opacity = '0';
+    setTimeout(() => { cancelModal.style.display = 'none'; document.body.style.overflow = ''; }, 200);
+}
+
+cancelModal && cancelModal.addEventListener('click', (e) => {
+    if (e.target === cancelModal) closeCancelModal();
+});
+
+async function submitCancelOrder() {
+    const select = document.getElementById('cancel-reason-select');
+    const comment = document.getElementById('cancel-reason-comment').value.trim();
+    const errorEl = document.getElementById('cancel-modal-error');
+    const submitBtn = document.getElementById('cancel-submit-btn');
+    
+    const reasonText = select.value;
+    if (!reasonText) {
+        errorEl.textContent = 'Iltimos, bekor qilish sababini tanlang.';
+        errorEl.style.display = 'block';
+        return;
+    }
+    
+    const fullReason = comment ? `${reasonText}: ${comment}` : reasonText;
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Yuborilmoqda...';
+    errorEl.style.display = 'none';
+    
+    try {
+        const resp = await fetch(window.location.href, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ action: 'cancel_order', cancellation_reason: fullReason, csrfmiddlewaretoken: csrfToken })
+        });
+        const data = await resp.json();
+        if (data.success) {
+            window.location.reload();
+        } else {
+            errorEl.textContent = data.error || "Xatolik yuz berdi.";
+            errorEl.style.display = 'block';
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Bekor qilishni tasdiqlash';
+        }
+    } catch(e) {
+        errorEl.textContent = "Server bilan bog'lanishda xatolik.";
+        errorEl.style.display = 'block';
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Bekor qilishni tasdiqlash';
+    }
+}
+
+// ── RECEIPT MODAL ──
+function openReceipt() {
+    const m = document.getElementById('receipt-modal');
+    m.style.display = 'flex';
+    setTimeout(() => m.style.opacity = '1', 10);
+    document.body.style.overflow = 'hidden';
+}
+function closeReceipt() {
+    const m = document.getElementById('receipt-modal');
+    m.style.opacity = '0';
+    setTimeout(() => { m.style.display = 'none'; document.body.style.overflow = ''; }, 200);
+}
+function closeReceiptIfOutside(e) {
+    if (e.target === document.getElementById('receipt-modal')) closeReceipt();
+}
+function printReceipt() {
+    const content = document.getElementById('printable-receipt').innerHTML;
+    const win = window.open('', '_blank');
+    win.document.write(`
+        <!DOCTYPE html><html><head>
+        <meta charset="UTF-8">
+        <title>MERIDIAN Chek #{{ order.order_number }}</title>
+        <style>
+            * { margin:0; padding:0; box-sizing:border-box; }
+            body { font-family: -apple-system, BlinkRolexSystemFont, 'Segoe UI', sans-serif;
+                   max-width: 380px; margin: 0 auto; padding: 20px; color: #1d1d1f; }
+            @media print {
+                @page { margin: 10mm; size: 80mm auto; }
+                body { max-width: 100%; }
+            }
+        </style>
+        </head><body>${content}</body></html>
+    `);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 300);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReceipt(); });
+</script>
+{% endblock floating_cart %}
+

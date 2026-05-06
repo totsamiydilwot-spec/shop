@@ -1,0 +1,234 @@
+{% extends 'manager/base_manager.html' %}
+{% load custom_filters %}
+
+{% block title %}Nasiyalar — MERIDIAN Manager{% endblock %}
+{% block page_title %}Nasiyalar (Qarzlar){% endblock %}
+{% block nav_credits %}active{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'manager_credit_add' %}" class="mgr-btn mgr-btn-primary">
+    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    Yangi Nasiya
+</a>
+{% endblock %}
+
+{% block content %}
+<!-- Top Metrics Array -->
+<div class="kpi-grid" style="margin-bottom: 32px;">
+    <!-- Jami Berilgan -->
+    <div class="kpi-card" style="--accent-soft: rgba(0,113,227,0.1); --accent-solid: #0071e3;">
+        <div class="kpi-glow"></div>
+        <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
+        </div>
+        <div class="kpi-label">Jami Nasiya</div>
+        <div class="kpi-value" style="font-size: 28px;"><span id="metric-total-given">{{ metrics.total_given }}</span> <small>$</small></div>
+        <div class="kpi-sub">Berilgan mablag'lar</div>
+    </div>
+
+    <!-- Jami Olingan -->
+    <div class="kpi-card" style="--accent-soft: rgba(52,199,89,0.1); --accent-solid: #34c759;">
+        <div class="kpi-glow"></div>
+        <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <div class="kpi-label">Jami Olingan</div>
+        <div class="kpi-value" style="font-size: 28px;"><span id="metric-total-paid">{{ metrics.total_paid }}</span> <small>$</small></div>
+        <div class="kpi-sub">Undirilgan mablag'lar</div>
+    </div>
+
+    <!-- Umumiy Qarz -->
+    <div class="kpi-card" style="--accent-soft: rgba(255,149,0,0.1); --accent-solid: #ff9500;">
+        <div class="kpi-glow"></div>
+        <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <div class="kpi-label">Qoldiq Qarz</div>
+        <div class="kpi-value" style="font-size: 28px;"><span id="metric-total-debt">{{ metrics.total_debt }}</span> <small>$</small></div>
+        <div class="kpi-sub">Hozirgi umumiy qoldiq</div>
+    </div>
+
+    <!-- Muddati o'tgan -->
+    <div class="kpi-card" style="--accent-soft: rgba(255,59,48,0.1); --accent-solid: #ff3b30; border-color: rgba(255,59,48,0.2);">
+        <div class="kpi-glow"></div>
+        <div class="kpi-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div class="kpi-label">Muddati o'tgan</div>
+        <div class="kpi-value" style="font-size: 28px; color: #ff3b30;"><span id="metric-overdue-amount">{{ metrics.overdue_amount }}</span> <small>$</small></div>
+        <div class="kpi-sub">Kechikkan to'lovlar</div>
+    </div>
+</div>
+
+<div class="mgr-card" style="border:none; background:transparent; box-shadow:none; overflow:visible;">
+    
+    <!-- Tab Navigation (Editorial style) -->
+    <div style="display: flex; gap: 32px; border-bottom: 1px solid rgba(0,0,0,0.05); margin-bottom: 32px; padding: 0 10px;">
+        <button onclick="applyFilter(event, 'all', this)" class="mgr-tab active">
+            Barchasi <span class="mgr-badge" id="count-all">{{ status_counts.all }}</span>
+        </button>
+        <button onclick="applyFilter(event, 'active', this)" class="mgr-tab">
+            Faol <span class="mgr-badge" id="count-active">{{ status_counts.active }}</span>
+        </button>
+        <button onclick="applyFilter(event, 'overdue', this)" class="mgr-tab">
+            Kechikkan <span class="mgr-badge" id="count-overdue">{{ status_counts.overdue }}</span>
+        </button>
+        <button onclick="applyFilter(event, 'paid', this)" class="mgr-tab">
+            Yopilgan <span class="mgr-badge" id="count-paid">{{ status_counts.paid }}</span>
+        </button>
+    </div>
+
+    <!-- Search Glass -->
+    <div style="margin-bottom: 32px; position: relative;">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" stroke-width="2" fill="none" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="creditSearch" placeholder="Mijoz ismi, telefon raqami yoki ID bo'yicha qidirish..." value="{{ search_query }}" class="mgr-input" style="padding-left: 50px; background: var(--card); border-radius: 16px; border: 1px solid var(--border); box-shadow: none; width: 100%;">
+    </div>
+
+    <!-- Results Table -->
+    <div class="mgr-card" style="background: var(--card); border-radius: 24px; box-shadow: 0 4px 30px rgba(0,0,0,0.35); border: 1px solid var(--border); overflow: hidden;">
+        <table class="mgr-table">
+            <thead>
+                <tr>
+                    <th>Mijoz (ID)</th>
+                    <th>Aloqa</th>
+                    <th>Jami Summa</th>
+                    <th>To'langan</th>
+                    <th>Qoldiq</th>
+                    <th>Muddat</th>
+                    <th style="text-align: center;">Holat</th>
+                    <th style="text-align: right;"></th>
+                </tr>
+            </thead>
+            <tbody id="credit-table-body">
+                {% include 'manager/credit_list_partial.html' %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+.mgr-input { height: 48px; font-size: 14px; font-weight: 500; }
+.mgr-tab {
+    padding: 12px 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--muted);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+}
+.mgr-tab:after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--text);
+    transition: width 0.3s ease;
+}
+.mgr-tab.active { color: var(--text); }
+.mgr-tab.active:after { width: 100%; }
+
+.mgr-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.05);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-left: 6px;
+    vertical-align: middle;
+}
+.mgr-tab.active .mgr-badge { background: var(--text); color: #fff; }
+
+.mgr-table tr:hover td { background: rgba(255,255,255,0.03); }
+@keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#credit-table-body tr {
+    animation: slideUpFade 0.4s ease both;
+}
+</style>
+
+<script>
+(function() {
+    let currentStatus = 'all';
+
+    function applyStatusFilter(e, status, btn) {
+        if (e) e.preventDefault();
+        currentStatus = status;
+        
+        document.querySelectorAll('.mgr-tab').forEach(t => t.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        
+        performSearch();
+    }
+
+    function performSearch() {
+        const searchInput = document.getElementById('creditSearch');
+        const tbody = document.getElementById('credit-table-body');
+        if (!tbody) return;
+        const query = searchInput ? searchInput.value : '';
+        
+        const url = new URL(window.location.href);
+        url.searchParams.set('q', query);
+        url.searchParams.set('status', currentStatus);
+        
+        tbody.style.opacity = '0.4';
+        tbody.style.filter = 'blur(2px)';
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(res => res.json())
+        .then(data => {
+            tbody.innerHTML = data.html;
+            tbody.style.opacity = '1';
+            tbody.style.filter = 'blur(0)';
+            
+            if (data.metrics) {
+                document.getElementById('metric-total-given').innerText = data.metrics.total_given;
+                document.getElementById('metric-total-paid').innerText = data.metrics.total_paid;
+                document.getElementById('metric-total-debt').innerText = data.metrics.total_debt;
+                document.getElementById('metric-overdue-amount').innerText = data.metrics.overdue_amount;
+            }
+
+            if (data.status_counts) {
+                document.getElementById('count-all').innerText = data.status_counts.all;
+                document.getElementById('count-active').innerText = data.status_counts.active;
+                document.getElementById('count-overdue').innerText = data.status_counts.overdue;
+                document.getElementById('count-paid').innerText = data.status_counts.paid;
+            }
+
+            window.history.pushState({q: query, status: currentStatus}, '', url);
+        })
+        .catch(err => {
+            console.error('AJAX Error:', err);
+            if(tbody) {
+                tbody.style.opacity = '1';
+                tbody.style.filter = 'blur(0)';
+            }
+        });
+    }
+
+    const searchInput = document.getElementById('creditSearch');
+    if (searchInput) {
+        let debounceTimer;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(performSearch, 400);
+        });
+    }
+
+    window.applyStatusFilter = applyStatusFilter;
+})();
+</script>
+{% endblock %}

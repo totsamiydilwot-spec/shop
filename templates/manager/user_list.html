@@ -1,0 +1,188 @@
+{% extends 'manager/base_manager.html' %}
+{% block title %}Foydalanuvchilar — MERIDIAN Manager{% endblock %}
+{% block nav_users %}active{% endblock %}
+{% block page_title %}Foydalanuvchilar Boshqaruvi{% endblock %}
+
+{% block content %}
+<div class="mgr-card" style="border:none; background:transparent; box-shadow:none; overflow:visible;">
+    
+    <!-- Tab Navigation (Editorial style) -->
+    <div style="display: flex; gap: 32px; border-bottom: 1px solid var(--border); margin-bottom: 32px; padding: 0 10px;">
+        <button onclick="applyTypeFilter(event, '', this)" class="mgr-tab {% if not user_type_filter %}active{% endif %}" data-type="all">
+            Barchasi <span class="mgr-badge" id="user-count-all">{{ user_counts.all }}</span>
+        </button>
+        <button onclick="applyTypeFilter(event, 'customer', this)" class="mgr-tab {% if user_type_filter == 'customer' %}active{% endif %}" data-type="customer">
+            Xaridorlar <span class="mgr-badge" id="user-count-customer">{{ user_counts.customer }}</span>
+        </button>
+        <button onclick="applyTypeFilter(event, 'seller', this)" class="mgr-tab {% if user_type_filter == 'seller' %}active{% endif %}" data-type="seller">
+            Sotuvchilar <span class="mgr-badge" id="user-count-seller">{{ user_counts.seller }}</span>
+        </button>
+        <button onclick="applyTypeFilter(event, 'admin', this)" class="mgr-tab {% if user_type_filter == 'admin' %}active{% endif %}" data-type="admin">
+            Adminlar <span class="mgr-badge" id="user-count-admin">{{ user_counts.admin }}</span>
+        </button>
+    </div>
+
+    <!-- Search Glass -->
+    <div style="margin-bottom: 32px; position: relative;">
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--accent)" stroke-width="2" fill="none" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); pointer-events: none;">
+            <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="userSearch" value="{{ query|default:'' }}" placeholder="Foydalanuvchi ismi, ruxsat darajasi yoki email bo'yicha qidirish..." class="mgr-input" style="padding-left: 50px; background: var(--input-bg); border-radius: 16px; border: 1px solid var(--input-border); width: 100%;">
+    </div>
+
+    <!-- Results Table -->
+    <div class="mgr-card" style="background: var(--card); border-radius: 24px; box-shadow: 0 4px 30px rgba(0,0,0,0.3); border: 1px solid var(--border); overflow: hidden;">
+        <table class="mgr-table">
+            <thead>
+                <tr>
+                    <th>Foydalanuvchi</th>
+                    <th>Rol</th>
+                    <th style="text-align: center;">Holat</th>
+                    <th>Xaridlari</th>
+                    <th>Ro'yxatdan O'tgan</th>
+                    <th style="text-align: right;">Harakat</th>
+                </tr>
+            </thead>
+            <tbody id="user-table-body">
+                {% include 'manager/user_list_rows.html' %}
+            </tbody>
+        </table>
+    </div>
+
+    {% csrf_token %}
+</div>
+
+<style>
+.mgr-input { height: 48px; font-size: 14px; font-weight: 500; }
+.mgr-tab { padding: 12px 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--muted); border: none; background: transparent; cursor: pointer; position: relative; transition: all 0.3s ease; }
+.mgr-tab:after { content: ''; position: absolute; bottom: -1px; left: 0; width: 0; height: 2px; background: var(--accent); transition: width 0.3s ease; }
+.mgr-tab.active { color: var(--text); }
+.mgr-tab.active:after { width: 100%; }
+.mgr-badge { display: inline-flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.07); color: var(--muted); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; margin-left: 6px; vertical-align: middle; }
+.mgr-tab.active .mgr-badge { background: var(--accent); color: #000; }
+.mgr-table tr:hover td { background: var(--table-hover); }
+@keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#user-table-body tr {
+    animation: slideUpFade 0.4s ease both;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function() {
+    let currentType = '{{ user_type_filter|default:"" }}';
+    let debounceTimer;
+
+    function performSearch() {
+        const searchInput = document.getElementById('userSearch');
+        const tbody = document.getElementById('user-table-body');
+        if (!tbody) return;
+        
+        const query = searchInput ? searchInput.value : '';
+        const url = new URL(window.location.href);
+        url.searchParams.set('q', query);
+        url.searchParams.set('type', currentType);
+        
+        tbody.style.opacity = '0.4';
+        tbody.style.filter = 'blur(2px)';
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(res => res.json())
+        .then(data => {
+            tbody.innerHTML = data.html;
+            tbody.style.opacity = '1';
+            tbody.style.filter = 'blur(0)';
+
+            if (data.user_counts) {
+                const badgeIds = {
+                    'all': 'user-count-all',
+                    'customer': 'user-count-customer',
+                    'seller': 'user-count-seller',
+                    'admin': 'user-count-admin'
+                };
+                for (const [key, id] of Object.entries(badgeIds)) {
+                    const el = document.getElementById(id);
+                    if (el && data.user_counts[key] !== undefined) el.textContent = data.user_counts[key];
+                }
+            }
+            window.history.pushState({}, '', url.toString());
+        })
+        .catch(err => {
+            console.error("AJAX Error:", err);
+            tbody.style.opacity = '1';
+            tbody.style.filter = 'blur(0)';
+        });
+    }
+
+    function applyTypeFilter(e, type, btn) {
+        if (e) e.preventDefault();
+        currentType = type;
+        document.querySelectorAll('.mgr-tab').forEach(t => t.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        performSearch();
+    }
+
+    const searchInput = document.getElementById('userSearch');
+    const tbody = document.getElementById('user-table-body');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(performSearch, 400);
+        });
+    }
+
+    if (tbody) {
+        tbody.addEventListener('click', (e) => {
+            const btn = e.target.closest('.mgr-user-toggle-btn');
+            if (btn) {
+                e.preventDefault();
+                const url = btn.getAttribute('data-url');
+                const userId = btn.getAttribute('data-user-id');
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+                
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({'csrfmiddlewaretoken': csrfToken})
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    if(data.success) {
+                        btn.textContent = data.btn_txt;
+                        btn.style.background = data.btn_bg;
+                        btn.style.color = data.btn_color;
+                        
+                        const pill = document.getElementById(`user-status-pill-${userId}`);
+                        if(pill) {
+                            pill.textContent = data.pill_txt;
+                            pill.style.background = data.pill_bg;
+                            pill.style.color = data.pill_color;
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error("Toggle Error:", err);
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                });
+            }
+        });
+    }
+
+    window.applyTypeFilter = applyTypeFilter;
+})();
+</script>
+{% endblock %}
