@@ -1,78 +1,74 @@
-# MERIDIAN E-Commerce 🍏
+# MERIDIAN ERP & E-Commerce Platform ✦
 
-Zamonaviy, tezkor va xavfsiz onlayn do'kon platformasi. MERIDIAN loyihasi **Apple HIG (Human Interface Guidelines)** standartlari asosida yaratilgan, minimalist va premium UI/UX interfeysiga ega. 
+A comprehensive, high-performance end-to-end e-commerce, CRM, and ERP system tailored for luxury brands. Built with a minimalist and premium UI/UX design, MERIDIAN serves both as a customer-facing digital boutique and a powerful backend financial intelligence hub.
 
-![MERIDIAN E-Commerce Banner](docs/assets/hero.png)
+## 🌟 Key Capabilities
 
-## 🌟 Imkoniyatlar (Features)
+### 1. Advanced ERP & Financial Intelligence
+* **Real-time Finance Dashboard:** Automatically calculates Invested Capital, Expected Markup, Gross Profit, and Net Profit.
+* **Loss & Expense Tracking:** Tracks exact operational expenses (marketing, rent, salaries), warehouse damages, and refunded orders with detailed historical logs.
+* **Payment Management:** Split payments, fractional payments, and remaining balance tracking on individual orders.
 
-*   **Premium Mijoz Tizimi (Storefront):** Apple uslubidagi shaffoflik (glassmorphism), nozik soyalar (soft shadows), zamonaviy tipografiya va silliq mikro-animatsiyalar.
-*   **Menejer Paneli (Storefront CMS):** Mijozlar ko'radigan barcha qismlarni (Bosh sahifa banneri, Kategoriyalar, Mahsulotlar) boshqarish tizimi.
-*   **Ajoyib Rasm Yuklash (Image Cropper):** Formalarga rasmlarni *Drag & Drop* orqali yuklash, hamda **Cropper.js** yordamida bir xil standartga solish (Masalan, mahsulotlar uchun 1:1 kvadrat qirqish majburiyligi).
-*   **To'liq Dockerizatsiya:** Dastur PostgreSQL bazasi va Gunicorn serveri bilan birgalikda to'liq Docker muhitiga o'ralgan bo'lib, istalgan serverga bitta tugma orqali o'rnatiladi.
+### 2. Premium Customer Storefront
+* **Luxury Dark Mode UI:** Glassmorphism, soft shadows, modern typography, and smooth micro-animations.
+* **Dynamic Search & Filtering:** High-speed catalog browsing.
+* **Customer Loyalty Program:** Automated VIP tiers (Bronze, Silver, Gold) based on Lifetime Value (LTV).
 
-## 🛠 Texnologiyalar (Tech Stack)
+### 3. Order Management & Fulfillment
+* **Visual Order Pipeline:** Interactive Kanban-style order status tracking (Pending → Confirmed → Processing → Shipped → Delivered).
+* **Automated POS Invoicing:** Generates printable A4 luxury invoices dynamically equipped with auto-generated QR codes pointing to specific order URLs.
+* **Credit (Nasiya) System:** Tracks layaway/credit orders with specific due dates, auto-flagging overdue payments.
 
-*   **Backend:** Python 3.12, Django 6.0, Django REST Framework
-*   **Ma'lumotlar Bazasi:** PostgreSQL 16 (Production) / SQLite (Development)
-*   **Frontend HTML/CSS:** Django Templates, Vanilla CSS, Vanilla JS
-*   **Kutubxonalar:** Cropper.js
-*   **Infratuzilma:** Docker, Docker Compose, Gunicorn
+### 4. Technical Architecture
+* **Full Dockerization:** Ships with `docker-compose` configured for PostgreSQL and Gunicorn, enabling 1-click deployments.
+* **Database Optimization:** Uses Django `aggregate()`, `F()`, `ExpressionWrapper`, and `Coalesce` for sub-millisecond complex financial query performance.
+
+## 🛠 Tech Stack
+
+* **Backend:** Python 3.12, Django 6.0
+* **Database:** PostgreSQL 16 (Production) / SQLite (Local Dev)
+* **Frontend:** Django Templates, Vanilla CSS, Vanilla JS
+* **Infrastructure:** Docker, Docker Compose, Gunicorn
 
 ---
 
-## 🚀 O'rnatish va Ishga Tushirish (Quick Start)
+## 🚀 Quick Start Guide
 
-Loyiha kompyuteringiz yoki serveringizda ishlashi uchun [Docker](https://www.docker.com/) va **Docker Compose** o'rnatilgan bo'lishi kerak.
+Prerequisites: [Docker](https://www.docker.com/) and **Docker Compose** installed.
 
-### 1. Repozitoriyani ko'chirib olish
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/Kirito514/e-commerce.git
-cd e-commerce
+git clone https://github.com/totsamiydilwot-spec/shop.git
+cd shop
 ```
 
-### 2. Docker bilan loyihani ko'tarish
-
-Birinchi marta yuklaganda yoki kutubxonalarga o'zgartirish kiritilganda imidjlarni qurish (build) kerak bo'ladi.
+### 2. Build and Run Containers
 
 ```bash
 docker-compose up -d --build
 ```
-Dastur avtomatik ravishda barcha kutubxonalarni o'rnatadi, migratsiyalarni yurgizadi va port `8000` ga xizmat ko'rsatishni boshlaydi.
+This automatically installs dependencies, applies migrations, and starts the server on port `8000`.
 
-### 3. Asosiy Ma'lumotlarni o'rnatish (Ixtiyoriy)
+### 3. Accessing the Platform
 
-Agar sizda oldindan saqlab qo'yilgan `datadump.json` (SQLite ma'lumotlari yozilgan fayl) bazasi bo'lsa, uni quyidagi buyruq orqali PostgreSQL ga yuklashingiz mumkin:
+* **Customer Storefront:** `http://localhost:8000/`
+* **Management Dashboard (ERP):** `http://localhost:8000/manager/`
 
-```bash
-docker-compose exec web python manage.py loaddata datadump.json
-```
+*Note: Access to the Management Dashboard requires a staff or admin account.*
 
----
-
-## 💻 Dasturdan Foydalanish
-
-*   **Asosiy Do'kon:** `http://localhost:8000/`
-*   **Menejer Boshqaruv Paneli:** `http://localhost:8000/manager/`
-
-Menejer paneliga kirish uchun faqat ruxsat etilgan admin yoki shtatdagi xodim akkauntidan foydalanish lozim.
-
-## 📁 Fayllar Strukturasi
+## 📁 Project Structure
 ```text
-e-commerce/
-├── apps/               # Barcha Django app'lar (accounts, catalog, manager, orders, ...)
-├── core/               
-├── ecommerce/          # Asosiy Django sozlamalari yotgan papka (settings.py)
-├── media/              # Foydalanuvchilar yuklagan rasmlar
-├── static/             # CSS / JS / Ikonkalar (Lokal)
-├── templates/          # HTML shablonlari
-├── Dockerfile          # Django imidji uchun sozlamalar
-├── docker-compose.yml  # Dastur + Ma'lumotlar bazasi orkestratsiyasi
-├── entrypoint.sh       # Docker konteyneri yonganida ishlaydigan skript
-└── requirements.txt    # Python kutubxonalari ro'yxati
+shop/
+├── apps/               # Modular Django apps (accounts, catalog, manager, orders, returns, warehouse)
+├── core/               # App configuration and settings
+├── ecommerce/          # Root project folder (settings, urls)
+├── media/              # User-uploaded content (images, profiles)
+├── static/             # Static assets (CSS, JS, Fonts)
+├── templates/          # HTML Templates (manager & storefront)
+├── Dockerfile          # Image configuration
+└── docker-compose.yml  # Container orchestration
 ```
 
-## 👨‍💻 Mualliflar
-
-* **Kirito514** - Asosiy ishlab chiquvchi
+## 👨‍💻 Maintainers
+* **tot.samiy** - Lead Developer & Architect
